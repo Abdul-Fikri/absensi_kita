@@ -16,6 +16,16 @@ class Mahasiswa extends Model
     protected $table = 'mahasiswa';
 
     /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'angkatan' => 'integer',
+        ];
+    }
+
+    /**
      * @return HasMany<Absensi, $this>
      */
     public function absensi(): HasMany

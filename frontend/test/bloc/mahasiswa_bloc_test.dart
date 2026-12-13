@@ -293,6 +293,7 @@ void main() {
       expect(daftar.jumlahHalaman, 3);
       expect(permintaan.first['parameter']['cari'], 'Alya');
       expect(permintaan.first['parameter']['halaman'], '2');
+      expect(permintaan.first['parameter']['per_halaman'], '10');
 
       final tungguDetail = bloc.stream.firstWhere(
         (state) => state is MahasiswaStateLoaded,
@@ -348,6 +349,22 @@ void main() {
       expect(permintaan[4]['jalur'], '/api/mahasiswa/7');
     });
 
+    test('tidak mengirim pencarian mahasiswa kosong atau whitespace', () async {
+      for (final cari in ['', '   ']) {
+        final indeksPermintaan = permintaan.length;
+        final tungguDaftar = bloc.stream.firstWhere(
+          (state) => state is MahasiswaStateLoadedList,
+        );
+        bloc.add(MahasiswaEventLoadList(cari, 1));
+        await tungguDaftar;
+
+        final parameter = permintaan[indeksPermintaan]['parameter'];
+        expect(parameter.containsKey('cari'), isFalse);
+        expect(parameter['halaman'], '1');
+        expect(parameter['per_halaman'], '10');
+      }
+    });
+
     test('menangani operasi CRUD dosen', () async {
       final tungguDaftar = dosenBloc.stream.firstWhere(
         (state) => state is DosenStateLoadedList,
@@ -362,6 +379,8 @@ void main() {
       expect(daftar.jumlahHalaman, 2);
       expect(permintaan.first['jalur'], '/api/dosen');
       expect(permintaan.first['parameter']['cari'], 'Contoh');
+      expect(permintaan.first['parameter']['halaman'], '1');
+      expect(permintaan.first['parameter']['per_halaman'], '10');
 
       final tungguDetail = dosenBloc.stream.firstWhere(
         (state) => state is DosenStateLoaded,
@@ -417,6 +436,22 @@ void main() {
       dosenBloc.add(DosenEventDelete('98'));
       final fallback = await tungguFallback as DosenStateError;
       expect(fallback.message, contains('409'));
+    });
+
+    test('tidak mengirim pencarian dosen kosong atau whitespace', () async {
+      for (final cari in ['', '   ']) {
+        final indeksPermintaan = permintaan.length;
+        final tungguDaftar = dosenBloc.stream.firstWhere(
+          (state) => state is DosenStateLoadedList,
+        );
+        dosenBloc.add(DosenEventLoadList(cari, 1));
+        await tungguDaftar;
+
+        final parameter = permintaan[indeksPermintaan]['parameter'];
+        expect(parameter.containsKey('cari'), isFalse);
+        expect(parameter['halaman'], '1');
+        expect(parameter['per_halaman'], '10');
+      }
     });
 
     test(
@@ -509,6 +544,19 @@ void main() {
         expect(fallback.message, contains('409'));
       },
     );
+
+    test('tidak mengirim pencarian mata kuliah yang kosong', () async {
+      final tungguDaftar = mataKuliahBloc.stream.firstWhere(
+        (state) => state is MataKuliahStateLoadedList,
+      );
+      mataKuliahBloc.add(MataKuliahEventLoadList('   ', 1));
+      await tungguDaftar;
+
+      expect(permintaan.single['jalur'], '/api/mata-kuliah');
+      expect(permintaan.single['parameter'].containsKey('cari'), isFalse);
+      expect(permintaan.single['parameter']['urutkan'], 'id');
+      expect(permintaan.single['parameter']['per_halaman'], '10');
+    });
 
     test('menangani CRUD absensi, filter, relasi, dan error API', () async {
       final tungguOpsi = absensiBloc.stream.firstWhere(

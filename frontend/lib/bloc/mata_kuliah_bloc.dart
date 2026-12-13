@@ -14,15 +14,18 @@ class MataKuliahBloc extends Bloc<MataKuliahEvent, MataKuliahState> {
     on<MataKuliahEventLoadList>((event, emit) async {
       try {
         emit(MataKuliahStateLoading());
+        final parameter = <String, Object>{
+          'urutkan': 'id',
+          'arah': 'asc',
+          'per_halaman': 10,
+          'halaman': event.halaman,
+        };
+        if (event.cari.trim().isNotEmpty) {
+          parameter['cari'] = event.cari.trim();
+        }
         final response = await dio.get(
           '/mata-kuliah',
-          queryParameters: {
-            'cari': event.cari,
-            'urutkan': 'id',
-            'arah': 'asc',
-            'per_halaman': 10,
-            'halaman': event.halaman,
-          },
+          queryParameters: parameter,
         );
         emit(
           MataKuliahStateLoadedList(

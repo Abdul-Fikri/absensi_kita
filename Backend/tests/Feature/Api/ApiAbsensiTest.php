@@ -18,11 +18,12 @@ class ApiAbsensiTest extends TestCase
         $mahasiswa = $this->buatMahasiswa('M001', 'Alya Putri');
         $this->buatMahasiswa('M003', 'Alma Putri');
 
-        $this->getJson('/api/mahasiswa?cari=Al&urutkan=nama&arah=asc&per_halaman=1')
+        $responsDaftar = $this->getJson('/api/mahasiswa?cari=Al&urutkan=nama&arah=asc&per_halaman=1')
             ->assertOk()
             ->assertJsonPath('data.0.nim', 'M003')
             ->assertJsonPath('halaman.jumlah_data', 2)
             ->assertJsonPath('halaman.data_per_halaman', 1);
+        $this->assertSame(2024, $responsDaftar->json('data.0.angkatan'));
 
         $this->postJson('/api/mahasiswa', [])
             ->assertUnprocessable()
@@ -124,7 +125,7 @@ class ApiAbsensiTest extends TestCase
 
         $mataKuliah = $this->buatMataKuliah('IF101', 'Dasar Pemrograman');
 
-        $this->getJson('/api/mata-kuliah')
+        $this->getJson('/api/mata-kuliah?urutkan=id&arah=asc&per_halaman=10&halaman=1')
             ->assertOk()
             ->assertJsonPath('data.0.kode_mata_kuliah', 'IF101');
 

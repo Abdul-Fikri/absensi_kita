@@ -18,7 +18,7 @@ class Mahasiswa {
     nim: json['nim'],
     nama: json['nama'],
     programStudi: json['program_studi'],
-    angkatan: json['angkatan'],
+    angkatan: int.parse(json['angkatan'].toString()),
   );
 
   Map<String, dynamic> toJson() => {

@@ -14,14 +14,14 @@ class DosenBloc extends Bloc<DosenEvent, DosenState> {
     on<DosenEventLoadList>((event, emit) async {
       try {
         emit(DosenStateLoading());
-        final response = await dio.get(
-          '/dosen',
-          queryParameters: {
-            'cari': event.cari,
-            'halaman': event.halaman,
-            'per_halaman': 10,
-          },
-        );
+        final parameter = <String, Object>{
+          'halaman': event.halaman,
+          'per_halaman': 10,
+        };
+        if (event.cari.trim().isNotEmpty) {
+          parameter['cari'] = event.cari.trim();
+        }
+        final response = await dio.get('/dosen', queryParameters: parameter);
         emit(
           DosenStateLoadedList(
             (response.data['data'] as List)
