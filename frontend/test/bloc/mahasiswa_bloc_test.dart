@@ -4,8 +4,10 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frontend/bloc/dosen_bloc.dart';
 import 'package:frontend/bloc/mahasiswa_bloc.dart';
+import 'package:frontend/bloc/mata_kuliah_bloc.dart';
 import 'package:frontend/models/dosen.dart';
 import 'package:frontend/models/mahasiswa.dart';
+import 'package:frontend/models/mata_kuliah.dart';
 
 void main() {
   group('CRUD BLoC', () {
@@ -13,6 +15,7 @@ void main() {
     late List<Map<String, dynamic>> permintaan;
     late DosenBloc dosenBloc;
     late MahasiswaBloc bloc;
+    late MataKuliahBloc mataKuliahBloc;
 
     setUpAll(() async {
       server = await HttpServer.bind('127.0.0.1', 8000);
@@ -33,8 +36,28 @@ void main() {
           'angkatan': 2024,
         };
         final dosen = {'id': 12, 'nidn': '0012345678', 'nama': 'Contoh Dosen'};
+        final mataKuliah = {
+          'id': 22,
+          'kode_mata_kuliah': 'IF101',
+          'nama_mata_kuliah': 'Dasar Pemrograman',
+          'sks': 3,
+        };
 
         if (request.method == 'DELETE' &&
+            request.uri.path == '/api/mata-kuliah/99') {
+          request.response.statusCode = HttpStatus.conflict;
+          request.response.headers.contentType = ContentType.json;
+          request.response.write(
+            jsonEncode({'pesan': 'Mata kuliah masih digunakan oleh absensi.'}),
+          );
+        } else if (request.method == 'DELETE' &&
+            request.uri.path == '/api/mata-kuliah/98') {
+          request.response.statusCode = HttpStatus.conflict;
+          request.response.headers.contentType = ContentType.json;
+          request.response.write(
+            jsonEncode({'kesalahan': 'Konflik penghapusan.'}),
+          );
+        } else if (request.method == 'DELETE' &&
             (request.uri.path == '/api/dosen/99' ||
                 request.uri.path == '/api/dosen/98')) {
           request.response.statusCode = HttpStatus.conflict;
@@ -50,7 +73,22 @@ void main() {
           request.response.statusCode = HttpStatus.noContent;
         } else {
           request.response.headers.contentType = ContentType.json;
-          if (request.method == 'GET' && request.uri.path == '/api/dosen') {
+          if (request.method == 'GET' &&
+              request.uri.path == '/api/mata-kuliah') {
+            request.response.write(
+              jsonEncode({
+                'pesan': 'Daftar mata kuliah berhasil ditemukan.',
+                'data': [mataKuliah],
+                'halaman': {
+                  'halaman_saat_ini': 2,
+                  'jumlah_halaman': 4,
+                  'data_per_halaman': 10,
+                  'jumlah_data': 32,
+                },
+              }),
+            );
+          } else if (request.method == 'GET' &&
+              request.uri.path == '/api/dosen') {
             request.response.write(
               jsonEncode({
                 'pesan': 'Daftar dosen berhasil ditemukan.',
@@ -78,6 +116,15 @@ void main() {
               }),
             );
           } else if (request.method == 'POST' &&
+              request.uri.path == '/api/mata-kuliah') {
+            request.response.statusCode = HttpStatus.created;
+            request.response.write(
+              jsonEncode({
+                'pesan': 'Data mata kuliah berhasil dibuat.',
+                'data': mataKuliah,
+              }),
+            );
+          } else if (request.method == 'POST' &&
               request.uri.path == '/api/dosen') {
             request.response.statusCode = HttpStatus.created;
             request.response.write(
@@ -92,6 +139,17 @@ void main() {
               jsonEncode({
                 'pesan': 'Data mahasiswa berhasil dibuat.',
                 'data': mahasiswa,
+              }),
+            );
+          } else if (request.method == 'PUT' &&
+              request.uri.path.startsWith('/api/mata-kuliah/')) {
+            request.response.write(
+              jsonEncode({
+                'pesan': 'Data mata kuliah berhasil diperbarui.',
+                'data': {
+                  ...mataKuliah,
+                  'nama_mata_kuliah': 'Dasar Pemrograman Lanjutan',
+                },
               }),
             );
           } else if (request.method == 'PUT' &&
@@ -113,7 +171,9 @@ void main() {
             request.response.write(
               jsonEncode({
                 'pesan': 'Data mahasiswa berhasil ditemukan.',
-                'data': request.uri.path.startsWith('/api/dosen/')
+                'data': request.uri.path.startsWith('/api/mata-kuliah/')
+                    ? mataKuliah
+                    : request.uri.path.startsWith('/api/dosen/')
                     ? dosen
                     : mahasiswa,
               }),
@@ -129,11 +189,13 @@ void main() {
       permintaan = [];
       bloc = MahasiswaBloc();
       dosenBloc = DosenBloc();
+      mataKuliahBloc = MataKuliahBloc();
     });
 
     tearDown(() async {
       await bloc.close();
       await dosenBloc.close();
+      await mataKuliahBloc.close();
     });
 
     tearDownAll(() async {
@@ -278,5 +340,96 @@ void main() {
       final fallback = await tungguFallback as DosenStateError;
       expect(fallback.message, contains('409'));
     });
+
+    test(
+      'menangani operasi CRUD mata kuliah dan daftar berparameter',
+      () async {
+        final tungguDaftar = mataKuliahBloc.stream.firstWhere(
+          (state) => state is MataKuliahStateLoadedList,
+        );
+        mataKuliahBloc.add(MataKuliahEventLoadList('Dasar', 2));
+        final daftar = await tungguDaftar as MataKuliahStateLoadedList;
+
+        expect(daftar.mataKuliah, hasLength(1));
+        expect(daftar.mataKuliah.single.kodeMataKuliah, 'IF101');
+        expect(daftar.halamanSaatIni, 2);
+        expect(daftar.jumlahHalaman, 4);
+        expect(permintaan.first['jalur'], '/api/mata-kuliah');
+        expect(permintaan.first['parameter']['cari'], 'Dasar');
+        expect(permintaan.first['parameter']['urutkan'], 'id');
+        expect(permintaan.first['parameter']['arah'], 'asc');
+        expect(permintaan.first['parameter']['per_halaman'], '10');
+        expect(permintaan.first['parameter']['halaman'], '2');
+
+        final tungguDetail = mataKuliahBloc.stream.firstWhere(
+          (state) => state is MataKuliahStateLoaded,
+        );
+        mataKuliahBloc.add(MataKuliahEventLoad('22'));
+        final detail = await tungguDetail as MataKuliahStateLoaded;
+        expect(detail.mataKuliah.id, 22);
+        expect(permintaan[1]['jalur'], '/api/mata-kuliah/22');
+
+        final tungguSimpan = mataKuliahBloc.stream.firstWhere(
+          (state) => state is MataKuliahStateSaved,
+        );
+        mataKuliahBloc.add(
+          MataKuliahEventSave(
+            MataKuliah(
+              kodeMataKuliah: 'IF101',
+              namaMataKuliah: 'Dasar Pemrograman',
+              sks: 3,
+            ),
+          ),
+        );
+        final tersimpan = await tungguSimpan as MataKuliahStateSaved;
+        expect(tersimpan.message, 'Data mata kuliah berhasil dibuat.');
+        expect(permintaan[2]['metode'], 'POST');
+        expect(jsonDecode(permintaan[2]['isi'])['kode_mata_kuliah'], 'IF101');
+        expect(jsonDecode(permintaan[2]['isi'])['sks'], 3);
+
+        final tungguUbah = mataKuliahBloc.stream.firstWhere(
+          (state) => state is MataKuliahStateUpdated,
+        );
+        mataKuliahBloc.add(
+          MataKuliahEventUpdate(
+            MataKuliah(
+              id: 22,
+              kodeMataKuliah: 'IF101',
+              namaMataKuliah: 'Dasar Pemrograman Lanjutan',
+              sks: 4,
+            ),
+          ),
+        );
+        final diubah = await tungguUbah as MataKuliahStateUpdated;
+        expect(diubah.mataKuliah.id, 22);
+        expect(diubah.mataKuliah.namaMataKuliah, 'Dasar Pemrograman Lanjutan');
+        expect(permintaan[3]['metode'], 'PUT');
+        expect(permintaan[3]['jalur'], '/api/mata-kuliah/22');
+        expect(jsonDecode(permintaan[3]['isi'])['sks'], 4);
+
+        final tungguHapus = mataKuliahBloc.stream.firstWhere(
+          (state) => state is MataKuliahStateDeleted,
+        );
+        mataKuliahBloc.add(MataKuliahEventDelete('22'));
+        final terhapus = await tungguHapus as MataKuliahStateDeleted;
+        expect(terhapus.message, 'Data mata kuliah berhasil dihapus.');
+        expect(permintaan[4]['metode'], 'DELETE');
+        expect(permintaan[4]['jalur'], '/api/mata-kuliah/22');
+
+        final tungguKonflik = mataKuliahBloc.stream.firstWhere(
+          (state) => state is MataKuliahStateError,
+        );
+        mataKuliahBloc.add(MataKuliahEventDelete('99'));
+        final konflik = await tungguKonflik as MataKuliahStateError;
+        expect(konflik.message, 'Mata kuliah masih digunakan oleh absensi.');
+
+        final tungguFallback = mataKuliahBloc.stream.firstWhere(
+          (state) => state is MataKuliahStateError,
+        );
+        mataKuliahBloc.add(MataKuliahEventDelete('98'));
+        final fallback = await tungguFallback as MataKuliahStateError;
+        expect(fallback.message, contains('409'));
+      },
+    );
   });
 }

@@ -14,4 +14,8 @@ abstract class Routes {
   static const tambahDosen = 'tambahDosen';
   static const detailDosen = 'detailDosen';
   static const ubahDosen = 'ubahDosen';
+  static const mataKuliah = 'mataKuliah';
+  static const tambahMataKuliah = 'tambahMataKuliah';
+  static const detailMataKuliah = 'detailMataKuliah';
+  static const ubahMataKuliah = 'ubahMataKuliah';
 }

@@ -46,4 +46,54 @@ void main() {
 
     expect(find.text('Nama wajib diisi.'), findsOneWidget);
   });
+
+  testWidgets('Mata kuliah dapat dibuka dan form memvalidasi field serta SKS', (
+    tester,
+  ) async {
+    router.go('/');
+    await tester.pumpWidget(const MyApp());
+
+    expect(find.text('Data mata kuliah'), findsOneWidget);
+    await tester.tap(find.text('Data mata kuliah'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cari mata kuliah'), findsOneWidget);
+    await tester.tap(find.text('Tambah mata kuliah'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Kode mata kuliah'), findsOneWidget);
+    expect(find.text('Nama mata kuliah'), findsOneWidget);
+    expect(find.text('SKS'), findsOneWidget);
+
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kode mata kuliah wajib diisi.'), findsOneWidget);
+    expect(find.text('Nama mata kuliah wajib diisi.'), findsOneWidget);
+    expect(
+      find.text('SKS harus berupa bilangan bulat 1 sampai 255.'),
+      findsOneWidget,
+    );
+
+    await tester.enterText(find.byType(TextFormField).at(0), '   ');
+    await tester.enterText(find.byType(TextFormField).at(1), '   ');
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kode mata kuliah wajib diisi.'), findsOneWidget);
+    expect(find.text('Nama mata kuliah wajib diisi.'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'IF101');
+    await tester.enterText(
+      find.byType(TextFormField).at(1),
+      'Dasar Pemrograman',
+    );
+    for (final nilai in ['0', '-1', '1.5', '256', 'teks']) {
+      await tester.enterText(find.byType(TextFormField).at(2), nilai);
+      await tester.tap(find.text('Simpan'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('SKS harus berupa bilangan bulat 1 sampai 255.'),
+        findsOneWidget,
+      );
+    }
+  });
 }

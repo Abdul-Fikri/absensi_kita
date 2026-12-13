@@ -1,16 +1,20 @@
 import 'package:frontend/models/dosen.dart';
 import 'package:frontend/models/jadwal_matakuliah.dart';
 import 'package:frontend/models/mahasiswa.dart';
+import 'package:frontend/models/mata_kuliah.dart';
 import 'package:frontend/page/add_jadwal_matakuliah_page.dart';
 import 'package:frontend/page/detail_dosen_page.dart';
 import 'package:frontend/page/detail_mahasiswa_page.dart';
 import 'package:frontend/page/detail_jadwal_matakuliah_page.dart';
+import 'package:frontend/page/detail_mata_kuliah_page.dart';
 import 'package:frontend/page/error.dart';
 import 'package:frontend/page/form_dosen_page.dart';
 import 'package:frontend/page/form_mahasiswa_page.dart';
+import 'package:frontend/page/form_mata_kuliah_page.dart';
 import 'package:frontend/page/home_page.dart';
 import 'package:frontend/page/jadwal_matakuliah_page.dart';
 import 'package:frontend/page/dosen_page.dart';
+import 'package:frontend/page/mata_kuliah_page.dart';
 import 'package:frontend/page/mahasiswa_page.dart';
 import 'package:go_router/go_router.dart';
 
@@ -76,6 +80,34 @@ final router = GoRouter(
                   name: Routes.ubahDosen,
                   builder: (context, state) =>
                       FormDosenPage(dosen: state.extra as Dosen?),
+                ),
+              ],
+            ),
+          ],
+        ),
+        GoRoute(
+          path: 'mata-kuliah',
+          name: Routes.mataKuliah,
+          builder: (context, state) => MataKuliahPage(),
+          routes: [
+            GoRoute(
+              path: 'tambah',
+              name: Routes.tambahMataKuliah,
+              builder: (context, state) => FormMataKuliahPage(),
+            ),
+            GoRoute(
+              path: ':mataKuliahId',
+              name: Routes.detailMataKuliah,
+              builder: (context, state) => DetailMataKuliahPage(
+                mataKuliahId: state.pathParameters['mataKuliahId']!,
+              ),
+              routes: [
+                GoRoute(
+                  path: 'ubah',
+                  name: Routes.ubahMataKuliah,
+                  builder: (context, state) => FormMataKuliahPage(
+                    mataKuliah: state.extra as MataKuliah?,
+                  ),
                 ),
               ],
             ),
