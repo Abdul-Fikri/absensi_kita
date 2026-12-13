@@ -69,9 +69,6 @@ class FormAbsensiPage extends StatelessWidget {
         builder: (context, state) {
           final blokAbsensi = context.read<AbsensiBloc>();
           if (!blokAbsensi.dataRelasiDimuat) {
-            if (state is AbsensiStateInitial) {
-              blokAbsensi.add(AbsensiEventLoadOptions());
-            }
             if (state is AbsensiStateError) {
               return Center(
                 child: Column(

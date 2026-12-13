@@ -5,9 +5,20 @@ import 'package:frontend/main.dart';
 import 'package:frontend/models/dosen.dart';
 import 'package:frontend/models/mahasiswa.dart';
 import 'package:frontend/models/mata_kuliah.dart';
+import 'package:frontend/page/absensi_page.dart';
+import 'package:frontend/page/detail_absensi_page.dart';
 import 'package:frontend/page/form_absensi_page.dart';
 import 'package:frontend/routes/router.dart';
 import 'package:material_ui/material_ui.dart';
+
+class _AbsensiBlocPencatat extends AbsensiBloc {
+  final List<AbsensiEvent> events = [];
+
+  @override
+  void add(AbsensiEvent event) {
+    events.add(event);
+  }
+}
 
 void main() {
   testWidgets('Halaman utama menampilkan menu fitur', (tester) async {
@@ -202,5 +213,38 @@ void main() {
         findsOneWidget,
       );
     }
+  });
+
+  testWidgets('Builder halaman Absensi tidak mengirim event saat rebuild', (
+    tester,
+  ) async {
+    final blokAbsensi = _AbsensiBlocPencatat();
+
+    await tester.pumpWidget(
+      BlocProvider<AbsensiBloc>.value(
+        value: blokAbsensi,
+        child: MaterialApp(home: AbsensiPage()),
+      ),
+    );
+    await tester.pump();
+    expect(blokAbsensi.events, isEmpty);
+
+    await tester.pumpWidget(
+      BlocProvider<AbsensiBloc>.value(
+        value: blokAbsensi,
+        child: MaterialApp(home: FormAbsensiPage()),
+      ),
+    );
+    await tester.pump();
+    expect(blokAbsensi.events, isEmpty);
+
+    await tester.pumpWidget(
+      BlocProvider<AbsensiBloc>.value(
+        value: blokAbsensi,
+        child: MaterialApp(home: DetailAbsensiPage(absensiId: '44')),
+      ),
+    );
+    await tester.pump();
+    expect(blokAbsensi.events, isEmpty);
   });
 }

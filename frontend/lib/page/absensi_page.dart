@@ -167,27 +167,30 @@ class AbsensiPage extends StatelessWidget {
             ],
           ),
           TextButton(
-            onPressed: () => context.pushNamed(Routes.tambahAbsensi),
+            onPressed: () {
+              final blokAbsensi = context.read<AbsensiBloc>();
+              if (!blokAbsensi.dataRelasiDimuat &&
+                  blokAbsensi.state is! AbsensiStateOptionsLoading) {
+                blokAbsensi.add(AbsensiEventLoadOptions());
+              }
+              context.pushNamed(Routes.tambahAbsensi);
+            },
             child: const Text('Tambah absensi'),
           ),
           Expanded(
             child: BlocConsumer<AbsensiBloc, AbsensiState>(
               listener: (context, state) {
-                if (state is AbsensiStateError) {
+                if (state is AbsensiStateOptionsLoaded) {
+                  context.read<AbsensiBloc>().add(
+                    AbsensiEventLoadList('', 1, '', '', '', '', ''),
+                  );
+                } else if (state is AbsensiStateError) {
                   ScaffoldMessenger.of(context)
                       .showSnackBar(SnackBar(content: Text(state.message)));
                 }
               },
               builder: (context, state) {
                 if (state is AbsensiStateInitial) {
-                  final blokAbsensi = context.read<AbsensiBloc>();
-                  if (blokAbsensi.dataRelasiDimuat) {
-                    blokAbsensi.add(
-                      AbsensiEventLoadList('', 1, '', '', '', '', ''),
-                    );
-                  } else {
-                    blokAbsensi.add(AbsensiEventLoadOptions());
-                  }
                   return const Center(child: CircularProgressIndicator());
                 }
 
@@ -197,9 +200,6 @@ class AbsensiPage extends StatelessWidget {
                 }
 
                 if (state is AbsensiStateOptionsLoaded) {
-                  context.read<AbsensiBloc>().add(
-                    AbsensiEventLoadList('', 1, '', '', '', '', ''),
-                  );
                   return const Center(child: CircularProgressIndicator());
                 }
 
@@ -257,12 +257,17 @@ class AbsensiPage extends StatelessWidget {
                               subtitle: Text(
                                 '${absensi.dosen?.nama ?? 'Dosen tidak ditemukan'} · ${absensi.tanggal} · Pertemuan ${absensi.pertemuan} · ${absensi.status}',
                               ),
-                              onTap: () => context.pushNamed(
-                                Routes.detailAbsensi,
-                                pathParameters: {
-                                  'absensiId': absensi.id.toString(),
-                                },
-                              ),
+                              onTap: () {
+                                context.read<AbsensiBloc>().add(
+                                  AbsensiEventLoad(absensi.id.toString()),
+                                );
+                                context.pushNamed(
+                                  Routes.detailAbsensi,
+                                  pathParameters: {
+                                    'absensiId': absensi.id.toString(),
+                                  },
+                                );
+                              },
                             );
                           },
                         ),

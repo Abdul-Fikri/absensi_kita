@@ -92,11 +92,18 @@ class DetailAbsensiPage extends StatelessWidget {
                   subtitle: Text(state.absensi.keterangan ?? 'Tidak ada'),
                 ),
                 TextButton(
-                  onPressed: () => context.pushNamed(
-                    Routes.ubahAbsensi,
-                    pathParameters: {'absensiId': absensiId},
-                    extra: state.absensi,
-                  ),
+                  onPressed: () {
+                    final blokAbsensi = context.read<AbsensiBloc>();
+                    if (!blokAbsensi.dataRelasiDimuat &&
+                        blokAbsensi.state is! AbsensiStateOptionsLoading) {
+                      blokAbsensi.add(AbsensiEventLoadOptions());
+                    }
+                    context.pushNamed(
+                      Routes.ubahAbsensi,
+                      pathParameters: {'absensiId': absensiId},
+                      extra: state.absensi,
+                    );
+                  },
                   child: const Text('Ubah data'),
                 ),
                 TextButton(
@@ -117,7 +124,6 @@ class DetailAbsensiPage extends StatelessWidget {
             return const SizedBox();
           }
 
-          context.read<AbsensiBloc>().add(AbsensiEventLoad(absensiId));
           return const Center(child: CircularProgressIndicator());
         },
       ),

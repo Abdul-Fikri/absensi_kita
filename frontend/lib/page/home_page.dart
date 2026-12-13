@@ -1,3 +1,5 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:frontend/bloc/absensi_bloc.dart';
 import 'package:frontend/routes/router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -25,7 +27,17 @@ class HomePage extends StatelessWidget {
           ),
           ListTile(
             title: const Text('Data absensi'),
-            onTap: () => context.goNamed(Routes.absensi),
+            onTap: () {
+              final blokAbsensi = context.read<AbsensiBloc>();
+              if (blokAbsensi.dataRelasiDimuat) {
+                blokAbsensi.add(
+                  AbsensiEventLoadList('', 1, '', '', '', '', ''),
+                );
+              } else if (blokAbsensi.state is! AbsensiStateOptionsLoading) {
+                blokAbsensi.add(AbsensiEventLoadOptions());
+              }
+              context.goNamed(Routes.absensi);
+            },
           ),
         ],
       ),
