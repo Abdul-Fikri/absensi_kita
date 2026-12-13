@@ -2,8 +2,8 @@
 .env
 
 # Laravel / Backend
-/backend/vendor/
-/backend/node_modules/
+/Backend/vendor/
+/Backend/node_modules/
 
 # Flutter / Frontend
 /frontend/build/
