@@ -57,7 +57,7 @@ class FormDosenPage extends StatelessWidget {
                   controller: namaController,
                   decoration: const InputDecoration(labelText: 'Nama'),
                   validator: (nilai) {
-                    if (nilai == null || nilai.isEmpty) {
+                    if (nilai == null || nilai.trim().isEmpty) {
                       return 'Nama wajib diisi.';
                     }
                     return null;

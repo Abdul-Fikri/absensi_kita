@@ -32,6 +32,14 @@ class DosenBloc extends Bloc<DosenEvent, DosenState> {
             response.data['halaman']['jumlah_data'],
           ),
         );
+      } on DioException catch (e) {
+        final responseData = e.response?.data;
+        final pesan = responseData is Map ? responseData['pesan'] : null;
+        emit(
+          DosenStateError(
+            pesan is String && pesan.isNotEmpty ? pesan : e.toString(),
+          ),
+        );
       } catch (e) {
         emit(DosenStateError(e.toString()));
       }
@@ -42,6 +50,14 @@ class DosenBloc extends Bloc<DosenEvent, DosenState> {
         emit(DosenStateLoading());
         final response = await dio.get('/dosen/${event.id}');
         emit(DosenStateLoaded(Dosen.fromJson(response.data['data'])));
+      } on DioException catch (e) {
+        final responseData = e.response?.data;
+        final pesan = responseData is Map ? responseData['pesan'] : null;
+        emit(
+          DosenStateError(
+            pesan is String && pesan.isNotEmpty ? pesan : e.toString(),
+          ),
+        );
       } catch (e) {
         emit(DosenStateError(e.toString()));
       }
@@ -52,6 +68,14 @@ class DosenBloc extends Bloc<DosenEvent, DosenState> {
         emit(DosenStateLoading());
         final response = await dio.post('/dosen', data: event.dosen.toJson());
         emit(DosenStateSaved(response.data['pesan']));
+      } on DioException catch (e) {
+        final responseData = e.response?.data;
+        final pesan = responseData is Map ? responseData['pesan'] : null;
+        emit(
+          DosenStateError(
+            pesan is String && pesan.isNotEmpty ? pesan : e.toString(),
+          ),
+        );
       } catch (e) {
         emit(DosenStateError(e.toString()));
       }
@@ -65,6 +89,14 @@ class DosenBloc extends Bloc<DosenEvent, DosenState> {
           data: event.dosen.toJson(),
         );
         emit(DosenStateUpdated(Dosen.fromJson(response.data['data'])));
+      } on DioException catch (e) {
+        final responseData = e.response?.data;
+        final pesan = responseData is Map ? responseData['pesan'] : null;
+        emit(
+          DosenStateError(
+            pesan is String && pesan.isNotEmpty ? pesan : e.toString(),
+          ),
+        );
       } catch (e) {
         emit(DosenStateError(e.toString()));
       }
@@ -75,6 +107,14 @@ class DosenBloc extends Bloc<DosenEvent, DosenState> {
         emit(DosenStateLoading());
         await dio.delete('/dosen/${event.id}');
         emit(DosenStateDeleted('Data dosen berhasil dihapus.'));
+      } on DioException catch (e) {
+        final responseData = e.response?.data;
+        final pesan = responseData is Map ? responseData['pesan'] : null;
+        emit(
+          DosenStateError(
+            pesan is String && pesan.isNotEmpty ? pesan : e.toString(),
+          ),
+        );
       } catch (e) {
         emit(DosenStateError(e.toString()));
       }

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frontend/main.dart';
 import 'package:frontend/routes/router.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('Halaman utama menampilkan menu fitur', (tester) async {
@@ -38,5 +39,11 @@ void main() {
 
     expect(find.text('NIDN'), findsOneWidget);
     expect(find.text('Nama'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField).at(1), '   ');
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nama wajib diisi.'), findsOneWidget);
   });
 }

@@ -34,11 +34,17 @@ void main() {
         };
         final dosen = {'id': 12, 'nidn': '0012345678', 'nama': 'Contoh Dosen'};
 
-        if (request.method == 'DELETE' && request.uri.path == '/api/dosen/99') {
+        if (request.method == 'DELETE' &&
+            (request.uri.path == '/api/dosen/99' ||
+                request.uri.path == '/api/dosen/98')) {
           request.response.statusCode = HttpStatus.conflict;
           request.response.headers.contentType = ContentType.json;
           request.response.write(
-            jsonEncode({'pesan': 'Dosen masih digunakan oleh absensi.'}),
+            jsonEncode(
+              request.uri.path == '/api/dosen/99'
+                  ? {'pesan': 'Dosen masih digunakan oleh absensi.'}
+                  : {'kesalahan': 'Konflik penghapusan.'},
+            ),
           );
         } else if (request.method == 'DELETE') {
           request.response.statusCode = HttpStatus.noContent;
@@ -263,7 +269,14 @@ void main() {
       );
       dosenBloc.add(DosenEventDelete('99'));
       final konflik = await tungguKonflik as DosenStateError;
-      expect(konflik.message, contains('409'));
+      expect(konflik.message, 'Dosen masih digunakan oleh absensi.');
+
+      final tungguFallback = dosenBloc.stream.firstWhere(
+        (state) => state is DosenStateError,
+      );
+      dosenBloc.add(DosenEventDelete('98'));
+      final fallback = await tungguFallback as DosenStateError;
+      expect(fallback.message, contains('409'));
     });
   });
 }
