@@ -47,13 +47,6 @@ class MataKuliahPage extends StatelessWidget {
                 }
               },
               builder: (context, state) {
-                if (state is MataKuliahStateInitial) {
-                  context.read<MataKuliahBloc>().add(
-                    MataKuliahEventLoadList(cariController.text, 1),
-                  );
-                  return const Center(child: CircularProgressIndicator());
-                }
-
                 if (state is MataKuliahStateLoading) {
                   return const Center(child: CircularProgressIndicator());
                 }
@@ -151,7 +144,7 @@ class MataKuliahPage extends StatelessWidget {
                   );
                 }
 
-                return const SizedBox();
+                return const Center(child: CircularProgressIndicator());
               },
             ),
           ),

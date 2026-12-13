@@ -46,16 +46,10 @@ class FormAbsensiPage extends StatelessWidget {
           if (state is AbsensiStateSaved) {
             ScaffoldMessenger.of(context)
                 .showSnackBar(SnackBar(content: Text(state.message)));
-            context.read<AbsensiBloc>().add(
-              AbsensiEventLoadList('', 1, '', '', '', '', ''),
-            );
             context.goNamed(Routes.absensi);
           } else if (state is AbsensiStateUpdated) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('Data absensi berhasil diubah.')),
-            );
-            context.read<AbsensiBloc>().add(
-              AbsensiEventLoad(state.absensi.id.toString()),
             );
             context.goNamed(
               Routes.detailAbsensi,

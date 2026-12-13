@@ -45,13 +45,6 @@ class DosenPage extends StatelessWidget {
                 }
               },
               builder: (context, state) {
-                if (state is DosenStateInitial) {
-                  context.read<DosenBloc>().add(
-                    DosenEventLoadList(cariController.text, 1),
-                  );
-                  return const Center(child: CircularProgressIndicator());
-                }
-
                 if (state is DosenStateLoading) {
                   return const Center(child: CircularProgressIndicator());
                 }
@@ -145,7 +138,7 @@ class DosenPage extends StatelessWidget {
                   );
                 }
 
-                return const SizedBox();
+                return const Center(child: CircularProgressIndicator());
               },
             ),
           ),

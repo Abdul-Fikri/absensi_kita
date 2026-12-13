@@ -34,14 +34,10 @@ class FormMahasiswaPage extends StatelessWidget {
           if (state is MahasiswaStateSaved) {
             ScaffoldMessenger.of(context)
                 .showSnackBar(SnackBar(content: Text(state.message)));
-            context.read<MahasiswaBloc>().add(MahasiswaEventLoadList('', 1));
             context.goNamed(Routes.mahasiswa);
           } else if (state is MahasiswaStateUpdated) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('Data mahasiswa berhasil diubah.')),
-            );
-            context.read<MahasiswaBloc>().add(
-              MahasiswaEventLoad(state.mahasiswa.id.toString()),
             );
             context.goNamed(
               Routes.detailMahasiswa,

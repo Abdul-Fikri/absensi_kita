@@ -47,13 +47,6 @@ class MahasiswaPage extends StatelessWidget {
                 }
               },
               builder: (context, state) {
-                if (state is MahasiswaStateInitial) {
-                  context.read<MahasiswaBloc>().add(
-                    MahasiswaEventLoadList(cariController.text, 1),
-                  );
-                  return const Center(child: CircularProgressIndicator());
-                }
-
                 if (state is MahasiswaStateLoading) {
                   return const Center(child: CircularProgressIndicator());
                 }
@@ -151,7 +144,7 @@ class MahasiswaPage extends StatelessWidget {
                   );
                 }
 
-                return const SizedBox();
+                return const Center(child: CircularProgressIndicator());
               },
             ),
           ),

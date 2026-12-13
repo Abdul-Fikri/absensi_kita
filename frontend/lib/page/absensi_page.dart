@@ -258,9 +258,6 @@ class AbsensiPage extends StatelessWidget {
                                 '${absensi.dosen?.nama ?? 'Dosen tidak ditemukan'} · ${absensi.tanggal} · Pertemuan ${absensi.pertemuan} · ${absensi.status}',
                               ),
                               onTap: () {
-                                context.read<AbsensiBloc>().add(
-                                  AbsensiEventLoad(absensi.id.toString()),
-                                );
                                 context.pushNamed(
                                   Routes.detailAbsensi,
                                   pathParameters: {
