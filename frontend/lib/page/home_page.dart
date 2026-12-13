@@ -9,9 +9,17 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Absensi Mahasiswa')),
-      body: ListTile(
-        title: const Text('Data mahasiswa'),
-        onTap: () => context.goNamed(Routes.mahasiswa),
+      body: ListView(
+        children: [
+          ListTile(
+            title: const Text('Data mahasiswa'),
+            onTap: () => context.goNamed(Routes.mahasiswa),
+          ),
+          ListTile(
+            title: const Text('Data dosen'),
+            onTap: () => context.goNamed(Routes.dosen),
+          ),
+        ],
       ),
     );
   }

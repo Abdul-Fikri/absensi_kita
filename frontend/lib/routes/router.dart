@@ -1,12 +1,16 @@
+import 'package:frontend/models/dosen.dart';
 import 'package:frontend/models/jadwal_matakuliah.dart';
 import 'package:frontend/models/mahasiswa.dart';
 import 'package:frontend/page/add_jadwal_matakuliah_page.dart';
+import 'package:frontend/page/detail_dosen_page.dart';
 import 'package:frontend/page/detail_mahasiswa_page.dart';
 import 'package:frontend/page/detail_jadwal_matakuliah_page.dart';
 import 'package:frontend/page/error.dart';
+import 'package:frontend/page/form_dosen_page.dart';
 import 'package:frontend/page/form_mahasiswa_page.dart';
 import 'package:frontend/page/home_page.dart';
 import 'package:frontend/page/jadwal_matakuliah_page.dart';
+import 'package:frontend/page/dosen_page.dart';
 import 'package:frontend/page/mahasiswa_page.dart';
 import 'package:go_router/go_router.dart';
 
@@ -46,6 +50,32 @@ final router = GoRouter(
                   name: Routes.ubahMahasiswa,
                   builder: (context, state) =>
                       FormMahasiswaPage(mahasiswa: state.extra as Mahasiswa?),
+                ),
+              ],
+            ),
+          ],
+        ),
+        GoRoute(
+          path: 'dosen',
+          name: Routes.dosen,
+          builder: (context, state) => DosenPage(),
+          routes: [
+            GoRoute(
+              path: 'tambah',
+              name: Routes.tambahDosen,
+              builder: (context, state) => FormDosenPage(),
+            ),
+            GoRoute(
+              path: ':dosenId',
+              name: Routes.detailDosen,
+              builder: (context, state) =>
+                  DetailDosenPage(dosenId: state.pathParameters['dosenId']!),
+              routes: [
+                GoRoute(
+                  path: 'ubah',
+                  name: Routes.ubahDosen,
+                  builder: (context, state) =>
+                      FormDosenPage(dosen: state.extra as Dosen?),
                 ),
               ],
             ),

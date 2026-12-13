@@ -10,4 +10,8 @@ abstract class Routes {
   static const detailJadwalMatakuliah = 'detailJadwalMatakuliah';
   static const addJadwalMatakuliah = 'addJadwalMatakuliah';
   static const error = 'error';
+  static const dosen = 'dosen';
+  static const tambahDosen = 'tambahDosen';
+  static const detailDosen = 'detailDosen';
+  static const ubahDosen = 'ubahDosen';
 }
