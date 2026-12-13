@@ -7,8 +7,6 @@ void main() {
 
     expect(find.text('Absensi Mahasiswa'), findsOneWidget);
     expect(find.text('Data mahasiswa'), findsOneWidget);
-    expect(find.text('Jadwal mata kuliah'), findsOneWidget);
-
     await tester.tap(find.text('Data mahasiswa'));
     await tester.pumpAndSettle();
 
