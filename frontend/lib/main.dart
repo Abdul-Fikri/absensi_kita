@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:frontend/bloc/jadwal_matakuliah_bloc.dart';
+import 'package:frontend/bloc/mahasiswa_bloc.dart';
 import 'package:frontend/routes/router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,6 +18,9 @@ class MyApp extends StatelessWidget {
       providers: [
         BlocProvider<JadwalMatakuliahBloc>(
           create: (context) => JadwalMatakuliahBloc(),
+        ),
+        BlocProvider<MahasiswaBloc>(
+          create: (context) => MahasiswaBloc(),
         ),
       ],
       child: MaterialApp.router(routerConfig: router),

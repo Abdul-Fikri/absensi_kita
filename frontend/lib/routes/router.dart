@@ -1,11 +1,15 @@
 
 
 import 'package:frontend/models/jadwal_matakuliah.dart';
+import 'package:frontend/models/mahasiswa.dart';
 import 'package:frontend/page/add_jadwal_matakuliah_page.dart';
+import 'package:frontend/page/detail_mahasiswa_page.dart';
 import 'package:frontend/page/detail_jadwal_matakuliah_page.dart';
 import 'package:frontend/page/error.dart';
+import 'package:frontend/page/form_mahasiswa_page.dart';
 import 'package:frontend/page/home_page.dart';
 import 'package:frontend/page/jadwal_matakuliah_page.dart';
+import 'package:frontend/page/mahasiswa_page.dart';
 import 'package:go_router/go_router.dart';
 
 part 'route_name.dart';
@@ -22,6 +26,34 @@ final router = GoRouter(
       name: Routes.home,
       builder: (context, state) => const HomePage(),
       routes: [
+        GoRoute(
+          path: 'mahasiswa',
+          name: Routes.mahasiswa,
+          builder: (context, state) => const MahasiswaPage(),
+          routes: [
+            GoRoute(
+              path: 'tambah',
+              name: Routes.tambahMahasiswa,
+              builder: (context, state) => const FormMahasiswaPage(),
+            ),
+            GoRoute(
+              path: ':mahasiswaId',
+              name: Routes.detailMahasiswa,
+              builder: (context, state) => DetailMahasiswaPage(
+                mahasiswaId: state.pathParameters['mahasiswaId']!,
+              ),
+              routes: [
+                GoRoute(
+                  path: 'ubah',
+                  name: Routes.ubahMahasiswa,
+                  builder: (context, state) => FormMahasiswaPage(
+                    mahasiswa: state.extra as Mahasiswa?,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
         GoRoute(
           path: 'jadwal-matakuliah',
           name: Routes.jadwalMatakuliah,
