@@ -1,61 +1,52 @@
 part of '../bloc/mahasiswa_bloc.dart';
 
 @immutable
-sealed class MahasiswaState {
-  const MahasiswaState();
-}
+sealed class MahasiswaState {}
 
-final class MahasiswaStateAwal extends MahasiswaState {
-  const MahasiswaStateAwal();
-}
+class MahasiswaStateInitial extends MahasiswaState {}
 
-final class MahasiswaStateMemuat extends MahasiswaState {
-  const MahasiswaStateMemuat();
-}
-
-final class MahasiswaStateDaftarTerambil extends MahasiswaState {
-  const MahasiswaStateDaftarTerambil(
-    this.daftar, {
-    required this.halamanSaatIni,
-    required this.jumlahHalaman,
-    required this.jumlahData,
-    required this.cari,
-  });
-
-  final List<Mahasiswa> daftar;
+class MahasiswaStateLoadedList extends MahasiswaState {
+  final List<Mahasiswa> mahasiswa;
   final int halamanSaatIni;
   final int jumlahHalaman;
   final int jumlahData;
-  final String cari;
+
+  MahasiswaStateLoadedList(
+    this.mahasiswa,
+    this.halamanSaatIni,
+    this.jumlahHalaman,
+    this.jumlahData,
+  );
 }
 
-final class MahasiswaStateDetailTerambil extends MahasiswaState {
-  const MahasiswaStateDetailTerambil(this.mahasiswa);
-
+class MahasiswaStateLoaded extends MahasiswaState {
   final Mahasiswa mahasiswa;
+
+  MahasiswaStateLoaded(this.mahasiswa);
 }
 
-final class MahasiswaStateTersimpan extends MahasiswaState {
-  const MahasiswaStateTersimpan(this.pesan);
+class MahasiswaStateLoading extends MahasiswaState {}
 
-  final String pesan;
+class MahasiswaStateError extends MahasiswaState {
+  final String message;
+
+  MahasiswaStateError(this.message);
 }
 
-final class MahasiswaStateDiubah extends MahasiswaState {
-  const MahasiswaStateDiubah(this.pesan, this.id);
+class MahasiswaStateSaved extends MahasiswaState {
+  final String message;
 
-  final String pesan;
-  final int id;
+  MahasiswaStateSaved(this.message);
 }
 
-final class MahasiswaStateTerhapus extends MahasiswaState {
-  const MahasiswaStateTerhapus(this.pesan);
+class MahasiswaStateDeleted extends MahasiswaState {
+  final String message;
 
-  final String pesan;
+  MahasiswaStateDeleted(this.message);
 }
 
-final class MahasiswaStateGagal extends MahasiswaState {
-  const MahasiswaStateGagal(this.pesan);
+class MahasiswaStateUpdated extends MahasiswaState {
+  final Mahasiswa mahasiswa;
 
-  final String pesan;
+  MahasiswaStateUpdated(this.mahasiswa);
 }

@@ -5,181 +5,130 @@ import 'package:frontend/routes/router.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-class FormMahasiswaPage extends StatefulWidget {
-  const FormMahasiswaPage({super.key, this.mahasiswa});
+class FormMahasiswaPage extends StatelessWidget {
+  FormMahasiswaPage({super.key, this.mahasiswa})
+    : nimController = TextEditingController(text: mahasiswa?.nim ?? ''),
+      namaController = TextEditingController(text: mahasiswa?.nama ?? ''),
+      programStudiController = TextEditingController(
+        text: mahasiswa?.programStudi ?? '',
+      ),
+      angkatanController = TextEditingController(
+        text: mahasiswa?.angkatan.toString() ?? '',
+      );
 
   final Mahasiswa? mahasiswa;
-
-  @override
-  State<FormMahasiswaPage> createState() => _FormMahasiswaPageState();
-}
-
-class _FormMahasiswaPageState extends State<FormMahasiswaPage> {
-  final _kunciForm = GlobalKey<FormState>();
-  late final TextEditingController _nimController;
-  late final TextEditingController _namaController;
-  late final TextEditingController _programStudiController;
-  late final TextEditingController _angkatanController;
-  bool _sedangMengirim = false;
-
-  bool get _sedangMengubah => widget.mahasiswa != null;
-
-  @override
-  void initState() {
-    super.initState();
-    final mahasiswa = widget.mahasiswa;
-    _nimController = TextEditingController(text: mahasiswa?.nim ?? '');
-    _namaController = TextEditingController(text: mahasiswa?.nama ?? '');
-    _programStudiController = TextEditingController(
-      text: mahasiswa?.programStudi ?? '',
-    );
-    _angkatanController = TextEditingController(
-      text: mahasiswa?.angkatan.toString() ?? '',
-    );
-  }
-
-  @override
-  void dispose() {
-    _nimController.dispose();
-    _namaController.dispose();
-    _programStudiController.dispose();
-    _angkatanController.dispose();
-    super.dispose();
-  }
-
-  void _simpan() {
-    if (!_kunciForm.currentState!.validate()) {
-      return;
-    }
-
-    final mahasiswa = Mahasiswa(
-      id: widget.mahasiswa?.id,
-      nim: _nimController.text.trim(),
-      nama: _namaController.text.trim(),
-      programStudi: _programStudiController.text.trim(),
-      angkatan: int.parse(_angkatanController.text.trim()),
-    );
-    final bloc = context.read<MahasiswaBloc>();
-
-    setState(() => _sedangMengirim = true);
-    if (_sedangMengubah) {
-      bloc.add(
-        MahasiswaEventUbah(id: widget.mahasiswa!.id!, mahasiswa: mahasiswa),
-      );
-    } else {
-      bloc.add(MahasiswaEventSimpan(mahasiswa));
-    }
-  }
+  final TextEditingController nimController;
+  final TextEditingController namaController;
+  final TextEditingController programStudiController;
+  final TextEditingController angkatanController;
+  final formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(_sedangMengubah ? 'Ubah mahasiswa' : 'Tambah mahasiswa'),
+        title: Text(mahasiswa == null ? 'Tambah mahasiswa' : 'Ubah mahasiswa'),
       ),
       body: BlocConsumer<MahasiswaBloc, MahasiswaState>(
         listener: (context, state) {
-          if (state is MahasiswaStateTersimpan) {
+          if (state is MahasiswaStateSaved) {
             ScaffoldMessenger.of(context)
-                .showSnackBar(SnackBar(content: Text(state.pesan)));
-            context.read<MahasiswaBloc>().add(
-              const MahasiswaEventMuatDaftar(),
+                .showSnackBar(SnackBar(content: Text(state.message)));
+            context.read<MahasiswaBloc>().add(MahasiswaEventLoadList('', 1));
+            context.goNamed(Routes.mahasiswa);
+          } else if (state is MahasiswaStateUpdated) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Data mahasiswa berhasil diubah.')),
             );
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.goNamed(Routes.mahasiswa);
-            }
-          } else if (state is MahasiswaStateDiubah) {
-            ScaffoldMessenger.of(context)
-                .showSnackBar(SnackBar(content: Text(state.pesan)));
             context.read<MahasiswaBloc>().add(
-              MahasiswaEventMuatDetail(state.id),
+              MahasiswaEventLoad(state.mahasiswa.id.toString()),
             );
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.goNamed(
-                Routes.detailMahasiswa,
-                pathParameters: {'mahasiswaId': state.id.toString()},
-              );
-            }
-          } else if (state is MahasiswaStateGagal) {
-            setState(() => _sedangMengirim = false);
+            context.goNamed(
+              Routes.detailMahasiswa,
+              pathParameters: {'mahasiswaId': state.mahasiswa.id.toString()},
+            );
+          } else if (state is MahasiswaStateError) {
             ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(SnackBar(content: Text(state.pesan)));
+                .showSnackBar(SnackBar(content: Text(state.message)));
           }
         },
         builder: (context, state) {
           return Form(
-            key: _kunciForm,
+            key: formKey,
             child: ListView(
-              padding: const EdgeInsets.all(20),
               children: [
                 TextFormField(
-                  controller: _nimController,
-                  textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: 'NIM',
-                    border: OutlineInputBorder(),
-                  ),
-                  validator: (nilai) => _wajib(nilai, 'NIM'),
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _namaController,
-                  textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: 'Nama',
-                    border: OutlineInputBorder(),
-                  ),
-                  validator: (nilai) => _wajib(nilai, 'Nama'),
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _programStudiController,
-                  textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: 'Program studi',
-                    border: OutlineInputBorder(),
-                  ),
-                  validator: (nilai) => _wajib(nilai, 'Program studi'),
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _angkatanController,
-                  keyboardType: TextInputType.number,
-                  textInputAction: TextInputAction.done,
-                  decoration: const InputDecoration(
-                    labelText: 'Angkatan',
-                    border: OutlineInputBorder(),
-                  ),
+                  controller: nimController,
+                  decoration: const InputDecoration(labelText: 'NIM'),
                   validator: (nilai) {
-                    final wajib = _wajib(nilai, 'Angkatan');
-                    if (wajib != null) {
-                      return wajib;
-                    }
-                    final angkatan = int.tryParse(nilai!.trim());
-                    if (angkatan == null ||
-                        angkatan < 1901 ||
-                        angkatan > 2155) {
-                      return 'Masukkan tahun angkatan yang valid.';
+                    if (nilai == null || nilai.isEmpty) {
+                      return 'NIM wajib diisi.';
                     }
                     return null;
                   },
-                  onFieldSubmitted: (_) => _simpan(),
                 ),
-                const SizedBox(height: 24),
-                FilledButton.icon(
-                  onPressed: _sedangMengirim ? null : _simpan,
-                  icon: _sedangMengirim
-                      ? const SizedBox.square(
-                          dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.save),
-                  label: Text(_sedangMengubah ? 'Simpan perubahan' : 'Simpan'),
+                TextFormField(
+                  controller: namaController,
+                  decoration: const InputDecoration(labelText: 'Nama'),
+                  validator: (nilai) {
+                    if (nilai == null || nilai.isEmpty) {
+                      return 'Nama wajib diisi.';
+                    }
+                    return null;
+                  },
+                ),
+                TextFormField(
+                  controller: programStudiController,
+                  decoration: const InputDecoration(labelText: 'Program studi'),
+                  validator: (nilai) {
+                    if (nilai == null || nilai.isEmpty) {
+                      return 'Program studi wajib diisi.';
+                    }
+                    return null;
+                  },
+                ),
+                TextFormField(
+                  controller: angkatanController,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(labelText: 'Angkatan'),
+                  validator: (nilai) {
+                    final angkatan = int.tryParse(nilai ?? '');
+                    if (angkatan == null ||
+                        angkatan < 1901 ||
+                        angkatan > 2155) {
+                      return 'Angkatan harus berupa tahun yang valid.';
+                    }
+                    return null;
+                  },
+                ),
+                TextButton.icon(
+                  onPressed: state is MahasiswaStateLoading
+                      ? null
+                      : () {
+                          if (formKey.currentState!.validate()) {
+                            final dataMahasiswa = Mahasiswa(
+                              id: mahasiswa?.id,
+                              nim: nimController.text,
+                              nama: namaController.text,
+                              programStudi: programStudiController.text,
+                              angkatan: int.parse(angkatanController.text),
+                            );
+
+                            if (mahasiswa == null) {
+                              context.read<MahasiswaBloc>().add(
+                                MahasiswaEventSave(dataMahasiswa),
+                              );
+                            } else {
+                              context.read<MahasiswaBloc>().add(
+                                MahasiswaEventUpdate(dataMahasiswa),
+                              );
+                            }
+                          }
+                        },
+                  icon: const Icon(Icons.save),
+                  label: Text(
+                    state is MahasiswaStateLoading ? 'Menyimpan...' : 'Simpan',
+                  ),
                 ),
               ],
             ),
@@ -187,12 +136,5 @@ class _FormMahasiswaPageState extends State<FormMahasiswaPage> {
         },
       ),
     );
-  }
-
-  String? _wajib(String? nilai, String namaField) {
-    if (nilai == null || nilai.trim().isEmpty) {
-      return '$namaField wajib diisi.';
-    }
-    return null;
   }
 }

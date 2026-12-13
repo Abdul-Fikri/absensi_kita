@@ -1,38 +1,35 @@
 part of '../bloc/mahasiswa_bloc.dart';
 
 @immutable
-sealed class MahasiswaEvent {
-  const MahasiswaEvent();
-}
+sealed class MahasiswaEvent {}
 
-final class MahasiswaEventMuatDaftar extends MahasiswaEvent {
-  const MahasiswaEventMuatDaftar({this.cari = '', this.halaman = 1});
-
+class MahasiswaEventLoadList extends MahasiswaEvent {
   final String cari;
   final int halaman;
+
+  MahasiswaEventLoadList(this.cari, this.halaman);
 }
 
-final class MahasiswaEventMuatDetail extends MahasiswaEvent {
-  const MahasiswaEventMuatDetail(this.id);
+class MahasiswaEventLoad extends MahasiswaEvent {
+  final String id;
 
-  final int id;
+  MahasiswaEventLoad(this.id);
 }
 
-final class MahasiswaEventSimpan extends MahasiswaEvent {
-  const MahasiswaEventSimpan(this.mahasiswa);
-
+class MahasiswaEventSave extends MahasiswaEvent {
   final Mahasiswa mahasiswa;
+
+  MahasiswaEventSave(this.mahasiswa);
 }
 
-final class MahasiswaEventUbah extends MahasiswaEvent {
-  const MahasiswaEventUbah({required this.id, required this.mahasiswa});
-
-  final int id;
+class MahasiswaEventUpdate extends MahasiswaEvent {
   final Mahasiswa mahasiswa;
+
+  MahasiswaEventUpdate(this.mahasiswa);
 }
 
-final class MahasiswaEventHapus extends MahasiswaEvent {
-  const MahasiswaEventHapus(this.id);
+class MahasiswaEventDelete extends MahasiswaEvent {
+  final String id;
 
-  final int id;
+  MahasiswaEventDelete(this.id);
 }

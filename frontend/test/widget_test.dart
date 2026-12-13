@@ -14,7 +14,7 @@ void main() {
 
     expect(find.text('Cari mahasiswa'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Tambah mahasiswa'));
+    await tester.tap(find.text('Tambah mahasiswa'));
     await tester.pumpAndSettle();
 
     expect(find.text('Tambah mahasiswa'), findsOneWidget);

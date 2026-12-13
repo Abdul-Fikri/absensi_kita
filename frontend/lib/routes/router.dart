@@ -1,5 +1,3 @@
-
-
 import 'package:frontend/models/jadwal_matakuliah.dart';
 import 'package:frontend/models/mahasiswa.dart';
 import 'package:frontend/page/add_jadwal_matakuliah_page.dart';
@@ -29,12 +27,12 @@ final router = GoRouter(
         GoRoute(
           path: 'mahasiswa',
           name: Routes.mahasiswa,
-          builder: (context, state) => const MahasiswaPage(),
+          builder: (context, state) => MahasiswaPage(),
           routes: [
             GoRoute(
               path: 'tambah',
               name: Routes.tambahMahasiswa,
-              builder: (context, state) => const FormMahasiswaPage(),
+              builder: (context, state) => FormMahasiswaPage(),
             ),
             GoRoute(
               path: ':mahasiswaId',
@@ -46,9 +44,8 @@ final router = GoRouter(
                 GoRoute(
                   path: 'ubah',
                   name: Routes.ubahMahasiswa,
-                  builder: (context, state) => FormMahasiswaPage(
-                    mahasiswa: state.extra as Mahasiswa?,
-                  ),
+                  builder: (context, state) =>
+                      FormMahasiswaPage(mahasiswa: state.extra as Mahasiswa?),
                 ),
               ],
             ),
@@ -76,5 +73,5 @@ final router = GoRouter(
         ),
       ],
     ),
-  ], 
+  ],
 );
