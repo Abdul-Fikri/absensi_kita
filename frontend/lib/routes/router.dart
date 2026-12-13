@@ -1,8 +1,11 @@
+import 'package:frontend/models/absensi.dart';
 import 'package:frontend/models/dosen.dart';
 import 'package:frontend/models/jadwal_matakuliah.dart';
 import 'package:frontend/models/mahasiswa.dart';
 import 'package:frontend/models/mata_kuliah.dart';
 import 'package:frontend/page/add_jadwal_matakuliah_page.dart';
+import 'package:frontend/page/absensi_page.dart';
+import 'package:frontend/page/detail_absensi_page.dart';
 import 'package:frontend/page/detail_dosen_page.dart';
 import 'package:frontend/page/detail_mahasiswa_page.dart';
 import 'package:frontend/page/detail_jadwal_matakuliah_page.dart';
@@ -10,6 +13,7 @@ import 'package:frontend/page/detail_mata_kuliah_page.dart';
 import 'package:frontend/page/error.dart';
 import 'package:frontend/page/form_dosen_page.dart';
 import 'package:frontend/page/form_mahasiswa_page.dart';
+import 'package:frontend/page/form_absensi_page.dart';
 import 'package:frontend/page/form_mata_kuliah_page.dart';
 import 'package:frontend/page/home_page.dart';
 import 'package:frontend/page/jadwal_matakuliah_page.dart';
@@ -108,6 +112,33 @@ final router = GoRouter(
                   builder: (context, state) => FormMataKuliahPage(
                     mataKuliah: state.extra as MataKuliah?,
                   ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        GoRoute(
+          path: 'absensi',
+          name: Routes.absensi,
+          builder: (context, state) => AbsensiPage(),
+          routes: [
+            GoRoute(
+              path: 'tambah',
+              name: Routes.tambahAbsensi,
+              builder: (context, state) => FormAbsensiPage(),
+            ),
+            GoRoute(
+              path: ':absensiId',
+              name: Routes.detailAbsensi,
+              builder: (context, state) => DetailAbsensiPage(
+                absensiId: state.pathParameters['absensiId']!,
+              ),
+              routes: [
+                GoRoute(
+                  path: 'ubah',
+                  name: Routes.ubahAbsensi,
+                  builder: (context, state) =>
+                      FormAbsensiPage(absensi: state.extra as Absensi?),
                 ),
               ],
             ),

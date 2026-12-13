@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:frontend/bloc/absensi_bloc.dart';
 import 'package:frontend/bloc/dosen_bloc.dart';
 import 'package:frontend/bloc/jadwal_matakuliah_bloc.dart';
 import 'package:frontend/bloc/mahasiswa_bloc.dart';
@@ -18,6 +19,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
+        BlocProvider<AbsensiBloc>(create: (context) => AbsensiBloc()),
         BlocProvider<DosenBloc>(create: (context) => DosenBloc()),
         BlocProvider<MataKuliahBloc>(create: (context) => MataKuliahBloc()),
         BlocProvider<JadwalMatakuliahBloc>(

@@ -23,6 +23,10 @@ class HomePage extends StatelessWidget {
             title: const Text('Data mata kuliah'),
             onTap: () => context.goNamed(Routes.mataKuliah),
           ),
+          ListTile(
+            title: const Text('Data absensi'),
+            onTap: () => context.goNamed(Routes.absensi),
+          ),
         ],
       ),
     );

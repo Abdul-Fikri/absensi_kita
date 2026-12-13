@@ -2,9 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:frontend/bloc/absensi_bloc.dart';
 import 'package:frontend/bloc/dosen_bloc.dart';
 import 'package:frontend/bloc/mahasiswa_bloc.dart';
 import 'package:frontend/bloc/mata_kuliah_bloc.dart';
+import 'package:frontend/models/absensi.dart';
 import 'package:frontend/models/dosen.dart';
 import 'package:frontend/models/mahasiswa.dart';
 import 'package:frontend/models/mata_kuliah.dart';
@@ -16,11 +18,15 @@ void main() {
     late DosenBloc dosenBloc;
     late MahasiswaBloc bloc;
     late MataKuliahBloc mataKuliahBloc;
+    late AbsensiBloc absensiBloc;
 
     setUpAll(() async {
       server = await HttpServer.bind('127.0.0.1', 8000);
       server.listen((request) async {
         final isi = await utf8.decoder.bind(request).join();
+        final isiData = isi.isEmpty
+            ? <String, dynamic>{}
+            : jsonDecode(isi) as Map<String, dynamic>;
         permintaan.add({
           'metode': request.method,
           'jalur': request.uri.path,
@@ -41,6 +47,19 @@ void main() {
           'kode_mata_kuliah': 'IF101',
           'nama_mata_kuliah': 'Dasar Pemrograman',
           'sks': 3,
+        };
+        final absensi = {
+          'id': 44,
+          'mahasiswa_id': 7,
+          'dosen_id': 12,
+          'mata_kuliah_id': 22,
+          'tanggal': '2026-09-01',
+          'pertemuan': 1,
+          'status': 'Hadir',
+          'keterangan': null,
+          'mahasiswa': mahasiswa,
+          'dosen': dosen,
+          'mata_kuliah': mataKuliah,
         };
 
         if (request.method == 'DELETE' &&
@@ -73,7 +92,20 @@ void main() {
           request.response.statusCode = HttpStatus.noContent;
         } else {
           request.response.headers.contentType = ContentType.json;
-          if (request.method == 'GET' &&
+          if (request.method == 'GET' && request.uri.path == '/api/absensi') {
+            request.response.write(
+              jsonEncode({
+                'pesan': 'Daftar absensi berhasil ditemukan.',
+                'data': [absensi],
+                'halaman': {
+                  'halaman_saat_ini': 2,
+                  'jumlah_halaman': 3,
+                  'data_per_halaman': 10,
+                  'jumlah_data': 21,
+                },
+              }),
+            );
+          } else if (request.method == 'GET' &&
               request.uri.path == '/api/mata-kuliah') {
             request.response.write(
               jsonEncode({
@@ -81,7 +113,10 @@ void main() {
                 'data': [mataKuliah],
                 'halaman': {
                   'halaman_saat_ini': 2,
-                  'jumlah_halaman': 4,
+                  'jumlah_halaman':
+                      request.uri.queryParameters['per_halaman'] == '100'
+                      ? 1
+                      : 4,
                   'data_per_halaman': 10,
                   'jumlah_data': 32,
                 },
@@ -95,7 +130,10 @@ void main() {
                 'data': [dosen],
                 'halaman': {
                   'halaman_saat_ini': 1,
-                  'jumlah_halaman': 2,
+                  'jumlah_halaman':
+                      request.uri.queryParameters['per_halaman'] == '100'
+                      ? 1
+                      : 2,
                   'data_per_halaman': 10,
                   'jumlah_data': 11,
                 },
@@ -109,10 +147,38 @@ void main() {
                 'data': [mahasiswa],
                 'halaman': {
                   'halaman_saat_ini': 2,
-                  'jumlah_halaman': 3,
+                  'jumlah_halaman':
+                      request.uri.queryParameters['per_halaman'] == '100'
+                      ? 1
+                      : 3,
                   'data_per_halaman': 10,
                   'jumlah_data': 21,
                 },
+              }),
+            );
+          } else if (request.method == 'POST' &&
+              request.uri.path == '/api/absensi' &&
+              isiData['mahasiswa_id'] == 98) {
+            request.response.statusCode = HttpStatus.unprocessableEntity;
+            request.response.write(
+              jsonEncode({
+                'pesan': 'Absensi mahasiswa untuk mata kuliah, tanggal, dan pertemuan ini sudah ada.',
+              }),
+            );
+          } else if (request.method == 'POST' &&
+              request.uri.path == '/api/absensi' &&
+              isiData['mahasiswa_id'] == 99) {
+            request.response.statusCode = HttpStatus.unprocessableEntity;
+            request.response.write(
+              jsonEncode({'kesalahan': 'Mahasiswa tidak ditemukan.'}),
+            );
+          } else if (request.method == 'POST' &&
+              request.uri.path == '/api/absensi') {
+            request.response.statusCode = HttpStatus.created;
+            request.response.write(
+              jsonEncode({
+                'pesan': 'Data absensi berhasil dibuat.',
+                'data': absensi,
               }),
             );
           } else if (request.method == 'POST' &&
@@ -139,6 +205,14 @@ void main() {
               jsonEncode({
                 'pesan': 'Data mahasiswa berhasil dibuat.',
                 'data': mahasiswa,
+              }),
+            );
+          } else if (request.method == 'PUT' &&
+              request.uri.path.startsWith('/api/absensi/')) {
+            request.response.write(
+              jsonEncode({
+                'pesan': 'Data absensi berhasil diperbarui.',
+                'data': absensi,
               }),
             );
           } else if (request.method == 'PUT' &&
@@ -171,7 +245,9 @@ void main() {
             request.response.write(
               jsonEncode({
                 'pesan': 'Data mahasiswa berhasil ditemukan.',
-                'data': request.uri.path.startsWith('/api/mata-kuliah/')
+                'data': request.uri.path.startsWith('/api/absensi/')
+                    ? absensi
+                    : request.uri.path.startsWith('/api/mata-kuliah/')
                     ? mataKuliah
                     : request.uri.path.startsWith('/api/dosen/')
                     ? dosen
@@ -190,12 +266,14 @@ void main() {
       bloc = MahasiswaBloc();
       dosenBloc = DosenBloc();
       mataKuliahBloc = MataKuliahBloc();
+      absensiBloc = AbsensiBloc();
     });
 
     tearDown(() async {
       await bloc.close();
       await dosenBloc.close();
       await mataKuliahBloc.close();
+      await absensiBloc.close();
     });
 
     tearDownAll(() async {
@@ -431,5 +509,151 @@ void main() {
         expect(fallback.message, contains('409'));
       },
     );
+
+    test('menangani CRUD absensi, filter, relasi, dan error API', () async {
+      final tungguOpsi = absensiBloc.stream.firstWhere(
+        (state) => state is AbsensiStateOptionsLoaded,
+      );
+      absensiBloc.add(AbsensiEventLoadOptions());
+      final opsi = await tungguOpsi as AbsensiStateOptionsLoaded;
+      expect(opsi.mahasiswa.single.id, 7);
+      expect(opsi.dosen.single.id, 12);
+      expect(opsi.mataKuliah.single.id, 22);
+      expect(permintaan[0]['jalur'], '/api/mahasiswa');
+      expect(permintaan[0]['parameter']['per_halaman'], '100');
+      expect(permintaan[1]['jalur'], '/api/dosen');
+      expect(permintaan[2]['jalur'], '/api/mata-kuliah');
+
+      final tungguDaftar = absensiBloc.stream.firstWhere(
+        (state) => state is AbsensiStateLoadedList,
+      );
+      absensiBloc.add(
+        AbsensiEventLoadList('Alya', 2, '2026-09-01', '7', '12', '22', 'Hadir'),
+      );
+      final daftar = await tungguDaftar as AbsensiStateLoadedList;
+      expect(daftar.absensi.single.id, 44);
+      expect(daftar.absensi.single.mahasiswa?.nama, 'Alya Putri');
+      expect(daftar.absensi.single.dosen?.nama, 'Contoh Dosen');
+      expect(daftar.absensi.single.mataKuliah?.kodeMataKuliah, 'IF101');
+      expect(daftar.halamanSaatIni, 2);
+      expect(daftar.jumlahHalaman, 3);
+      expect(daftar.jumlahData, 21);
+      expect(permintaan[3]['parameter'], {
+        'urutkan': 'tanggal',
+        'arah': 'desc',
+        'per_halaman': '10',
+        'halaman': '2',
+        'cari': 'Alya',
+        'tanggal': '2026-09-01',
+        'mahasiswa_id': '7',
+        'dosen_id': '12',
+        'mata_kuliah_id': '22',
+        'status': 'Hadir',
+      });
+
+      final tungguDetail = absensiBloc.stream.firstWhere(
+        (state) => state is AbsensiStateLoaded,
+      );
+      absensiBloc.add(AbsensiEventLoad('44'));
+      final detail = await tungguDetail as AbsensiStateLoaded;
+      expect(detail.absensi.id, 44);
+      expect(permintaan[4]['jalur'], '/api/absensi/44');
+
+      final absensi = Absensi(
+        mahasiswaId: 7,
+        dosenId: 12,
+        mataKuliahId: 22,
+        tanggal: '2026-09-01',
+        pertemuan: 1,
+        status: 'Hadir',
+      );
+      final tungguSimpan = absensiBloc.stream.firstWhere(
+        (state) => state is AbsensiStateSaved,
+      );
+      absensiBloc.add(AbsensiEventSave(absensi));
+      final tersimpan = await tungguSimpan as AbsensiStateSaved;
+      expect(tersimpan.message, 'Data absensi berhasil dibuat.');
+      expect(permintaan[5]['metode'], 'POST');
+      expect(permintaan[5]['jalur'], '/api/absensi');
+      expect(jsonDecode(permintaan[5]['isi']), {
+        'mahasiswa_id': 7,
+        'dosen_id': 12,
+        'mata_kuliah_id': 22,
+        'tanggal': '2026-09-01',
+        'pertemuan': 1,
+        'status': 'Hadir',
+        'keterangan': null,
+      });
+
+      final tungguUbah = absensiBloc.stream.firstWhere(
+        (state) => state is AbsensiStateUpdated,
+      );
+      absensiBloc.add(
+        AbsensiEventUpdate(
+          Absensi(
+            id: 44,
+            mahasiswaId: 7,
+            dosenId: 12,
+            mataKuliahId: 22,
+            tanggal: '2026-09-02',
+            pertemuan: 2,
+            status: 'Izin',
+            keterangan: 'Keperluan keluarga',
+          ),
+        ),
+      );
+      final diubah = await tungguUbah as AbsensiStateUpdated;
+      expect(diubah.absensi.id, 44);
+      expect(permintaan[6]['metode'], 'PUT');
+      expect(permintaan[6]['jalur'], '/api/absensi/44');
+      expect(jsonDecode(permintaan[6]['isi'])['mahasiswa_id'], 7);
+      expect(jsonDecode(permintaan[6]['isi'])['dosen_id'], 12);
+      expect(jsonDecode(permintaan[6]['isi'])['mata_kuliah_id'], 22);
+
+      final tungguHapus = absensiBloc.stream.firstWhere(
+        (state) => state is AbsensiStateDeleted,
+      );
+      absensiBloc.add(AbsensiEventDelete('44'));
+      final terhapus = await tungguHapus as AbsensiStateDeleted;
+      expect(terhapus.message, 'Data absensi berhasil dihapus.');
+      expect(permintaan[7]['metode'], 'DELETE');
+      expect(permintaan[7]['jalur'], '/api/absensi/44');
+
+      final tungguDuplikat = absensiBloc.stream.firstWhere(
+        (state) => state is AbsensiStateError,
+      );
+      absensiBloc.add(
+        AbsensiEventSave(
+          Absensi(
+            mahasiswaId: 98,
+            dosenId: 12,
+            mataKuliahId: 22,
+            tanggal: '2026-09-01',
+            pertemuan: 1,
+            status: 'Hadir',
+          ),
+        ),
+      );
+      final duplikat = await tungguDuplikat as AbsensiStateError;
+      expect(duplikat.message, contains('sudah ada'));
+
+      final tungguFallback = absensiBloc.stream.firstWhere(
+        (state) => state is AbsensiStateError,
+      );
+      absensiBloc.add(
+        AbsensiEventSave(
+          Absensi(
+            mahasiswaId: 99,
+            dosenId: 12,
+            mataKuliahId: 22,
+            tanggal: '2026-09-01',
+            pertemuan: 1,
+            status: 'Hadir',
+          ),
+        ),
+      );
+      final fallback = await tungguFallback as AbsensiStateError;
+      expect(fallback.message, contains('422'));
+    });
   });
 }

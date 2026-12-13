@@ -1,5 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:frontend/bloc/absensi_bloc.dart';
 import 'package:frontend/main.dart';
+import 'package:frontend/models/dosen.dart';
+import 'package:frontend/models/mahasiswa.dart';
+import 'package:frontend/models/mata_kuliah.dart';
+import 'package:frontend/page/form_absensi_page.dart';
 import 'package:frontend/routes/router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -92,6 +98,107 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         find.text('SKS harus berupa bilangan bulat 1 sampai 255.'),
+        findsOneWidget,
+      );
+    }
+  });
+
+  testWidgets('Absensi dapat dibuka dari Home dan daftar ditampilkan', (
+    tester,
+  ) async {
+    router.go('/');
+    await tester.pumpWidget(const MyApp());
+
+    await tester.tap(find.text('Data absensi'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Cari absensi'), findsOneWidget);
+    expect(find.text('Filter absensi'), findsOneWidget);
+  });
+
+  testWidgets('Form absensi memvalidasi pilihan dan menyediakan opsi relasi', (
+    tester,
+  ) async {
+    final blokAbsensi = AbsensiBloc()
+      ..dataRelasiDimuat = true
+      ..daftarMahasiswa.add(
+        Mahasiswa(
+          id: 7,
+          nim: '2024001',
+          nama: 'Alya Putri',
+          programStudi: 'Informatika',
+          angkatan: 2024,
+        ),
+      )
+      ..daftarDosen.add(Dosen(id: 12, nidn: '0012345678', nama: 'Contoh Dosen'))
+      ..daftarMataKuliah.add(
+        MataKuliah(
+          id: 22,
+          kodeMataKuliah: 'IF101',
+          namaMataKuliah: 'Dasar Pemrograman',
+          sks: 3,
+        ),
+      );
+
+    await tester.pumpWidget(
+      BlocProvider<AbsensiBloc>(
+        create: (context) => blokAbsensi,
+        child: MaterialApp(home: FormAbsensiPage()),
+      ),
+    );
+    expect(find.byType(DropdownButtonFormField<int>), findsNWidgets(3));
+
+    await tester.ensureVisible(find.text('Simpan'));
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mahasiswa wajib dipilih.'), findsOneWidget);
+    expect(find.text('Dosen wajib dipilih.'), findsOneWidget);
+    expect(find.text('Mata kuliah wajib dipilih.'), findsOneWidget);
+    expect(find.text('Tanggal wajib diisi.'), findsOneWidget);
+    expect(
+      find.text('Pertemuan harus berupa bilangan bulat 1 sampai 255.'),
+      findsOneWidget,
+    );
+    expect(find.text('Status wajib dipilih.'), findsOneWidget);
+
+    await tester.drag(find.byType(ListView).last, const Offset(0, 1000));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(DropdownButtonFormField<int>).at(0));
+    await tester.pumpAndSettle();
+    expect(find.text('Alya Putri (2024001)'), findsOneWidget);
+    await tester.tap(find.text('Alya Putri (2024001)'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(DropdownButtonFormField<int>).at(1));
+    await tester.pumpAndSettle();
+    expect(find.text('Contoh Dosen (0012345678)'), findsOneWidget);
+    await tester.tap(find.text('Contoh Dosen (0012345678)'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(DropdownButtonFormField<int>).at(2));
+    await tester.pumpAndSettle();
+    expect(find.text('Dasar Pemrograman (IF101)'), findsOneWidget);
+    await tester.tap(find.text('Dasar Pemrograman (IF101)'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.pumpAndSettle();
+    expect(find.text('Hadir'), findsOneWidget);
+    expect(find.text('Izin'), findsOneWidget);
+    expect(find.text('Sakit'), findsOneWidget);
+    expect(find.text('Alpa'), findsOneWidget);
+    await tester.tap(find.text('Hadir'));
+    await tester.pumpAndSettle();
+
+    for (final nilai in ['0', '-1', '1.5', '256', 'teks']) {
+      await tester.ensureVisible(find.byType(TextFormField).at(1));
+      await tester.enterText(find.byType(TextFormField).at(1), nilai);
+      await tester.ensureVisible(find.text('Simpan'));
+      await tester.tap(find.text('Simpan'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Pertemuan harus berupa bilangan bulat 1 sampai 255.'),
         findsOneWidget,
       );
     }
