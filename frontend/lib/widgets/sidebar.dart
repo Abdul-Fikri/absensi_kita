@@ -59,6 +59,12 @@ class Sidebar extends StatelessWidget {
                     padding: EdgeInsets.symmetric(horizontal: wide ? 12 : 4),
                     children: [
                       ListTile(
+                        leading: const Icon(Icons.home_outlined),
+                        title: wide ? const Text('Home') : null,
+                        selected: path == '/' ,
+                        onTap: () => context.go('/'),
+                      ),
+                      ListTile(
                         leading: const Icon(Icons.school_outlined),
                         title: wide ? const Text('Mahasiswa') : null,
                         selected: path.startsWith('/mahasiswa'),
