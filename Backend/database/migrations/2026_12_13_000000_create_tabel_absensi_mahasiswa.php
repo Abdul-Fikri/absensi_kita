@@ -5,8 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
 
     public function up(): void
     {
@@ -14,7 +13,12 @@ return new class extends Migration
             $table->id();
             $table->string('nim', 20)->unique();
             $table->string('nama', 100);
-            $table->string('program_studi', 100);
+
+            $table->foreignId('prodi_id')
+                ->constrained('prodi')
+                ->restrictOnDelete()
+                ->restrictOnUpdate();
+
             $table->year('angkatan');
             $table->timestamp('dibuat_pada')->nullable();
             $table->timestamp('diperbarui_pada')->nullable();

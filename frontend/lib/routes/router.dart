@@ -3,6 +3,7 @@ import 'package:frontend/models/dosen.dart';
 import 'package:frontend/models/jadwal_matakuliah.dart';
 import 'package:frontend/models/mahasiswa.dart';
 import 'package:frontend/models/mata_kuliah.dart';
+import 'package:frontend/models/prodi.dart';
 import 'package:frontend/page/add_jadwal_matakuliah_page.dart';
 import 'package:frontend/page/absensi_page.dart';
 import 'package:frontend/page/detail_absensi_page.dart';
@@ -10,16 +11,19 @@ import 'package:frontend/page/detail_dosen_page.dart';
 import 'package:frontend/page/detail_mahasiswa_page.dart';
 import 'package:frontend/page/detail_jadwal_matakuliah_page.dart';
 import 'package:frontend/page/detail_mata_kuliah_page.dart';
+import 'package:frontend/page/detail_prodi_page.dart';
 import 'package:frontend/page/error.dart';
 import 'package:frontend/page/form_dosen_page.dart';
 import 'package:frontend/page/form_mahasiswa_page.dart';
 import 'package:frontend/page/form_absensi_page.dart';
 import 'package:frontend/page/form_mata_kuliah_page.dart';
+import 'package:frontend/page/form_prodi_page.dart';
 import 'package:frontend/page/home_page.dart';
 import 'package:frontend/page/jadwal_matakuliah_page.dart';
 import 'package:frontend/page/dosen_page.dart';
 import 'package:frontend/page/mata_kuliah_page.dart';
 import 'package:frontend/page/mahasiswa_page.dart';
+import 'package:frontend/page/prodi_page.dart';
 import 'package:go_router/go_router.dart';
 
 part 'route_name.dart';
@@ -136,6 +140,34 @@ final router = GoRouter(
                   name: Routes.ubahAbsensi,
                   builder: (context, state) =>
                       FormAbsensiPage(absensi: state.extra as Absensi?),
+                ),
+              ],
+            ),
+          ],
+        ),
+        GoRoute(
+          path: 'prodi',
+          name: Routes.prodi,
+          builder: (context, state) => const ProdiPage(),
+          routes: [
+            GoRoute(
+              path: 'tambah',
+              name: Routes.tambahProdi,
+              builder: (context, state) => FormProdiPage(),
+            ),
+            GoRoute(
+              path: ':prodiId',
+              name: Routes.detailProdi,
+              builder: (context, state) => DetailProdiPage(
+                prodiId: state.pathParameters['prodiId']!,
+              ),
+              routes: [
+                GoRoute(
+                  path: 'ubah',
+                  name: Routes.ubahProdi,
+                  builder: (context, state) => FormProdiPage(
+                    prodi: state.extra as Prodi?,
+                  ),
                 ),
               ],
             ),

@@ -1,5 +1,5 @@
 
-part of '../bloc/dosen_bloc.dart';
+part of '../bloc/prodi_bloc.dart';
 
 @immutable
 sealed class ProdiEvent {}
@@ -15,15 +15,15 @@ class ProdiEventLoad extends ProdiEvent {
 }
 
 class ProdiEventSave extends ProdiEvent {
-  final Dosen dosen;
+  final Prodi prodi;
 
-  ProdiEventSave(this.dosen);
+  ProdiEventSave(this.prodi);
 }
 
 class ProdiEventUpdate extends ProdiEvent {
-  final Dosen dosen;
+  final Prodi prodi;
 
-  ProdiEventUpdate(this.dosen);
+  ProdiEventUpdate(this.prodi);
 }
 
 class ProdiEventDelete extends ProdiEvent {

@@ -88,6 +88,12 @@ class Sidebar extends StatelessWidget {
                         selected: path.startsWith('/absensi'),
                         onTap: () => context.go('/absensi'),
                       ),
+                      ListTile(
+                        leading: const Icon(Icons.book_outlined),
+                        title: wide ? const Text('Prodi') : null,
+                        selected: path.startsWith('/prodi'),
+                        onTap: () => context.go('/prodi'),
+                      ),
                     ],
                   ),
                 ),

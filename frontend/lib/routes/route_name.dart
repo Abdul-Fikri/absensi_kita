@@ -22,4 +22,8 @@ abstract class Routes {
   static const tambahAbsensi = 'tambahAbsensi';
   static const detailAbsensi = 'detailAbsensi';
   static const ubahAbsensi = 'ubahAbsensi';
+  static const prodi = 'prodi';
+  static const tambahProdi = 'tambahProdi';
+  static const detailProdi = 'detailProdi';
+  static const ubahProdi = 'ubahProdi';
 }

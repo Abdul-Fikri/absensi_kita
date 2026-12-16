@@ -7,9 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
-    'kode_prodi',
-    'nama_prodi',
-    'jenjang',
+    'prodi',
+    'kode',
 ])]
 class Prodi extends Model
 {
@@ -19,7 +18,7 @@ class Prodi extends Model
     protected $table = 'prodi';
 
     public function mahasiswa(): HasMany
-{
-    return $this->hasMany(Mahasiswa::class);
-}
+    {
+        return $this->hasMany(Mahasiswa::class, 'prodi_id');
+    }
 }
