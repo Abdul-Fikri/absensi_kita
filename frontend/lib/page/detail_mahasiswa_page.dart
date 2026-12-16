@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:frontend/bloc/mahasiswa_bloc.dart';
 import 'package:frontend/routes/router.dart';
+import 'package:frontend/widgets/header.dart';
+import 'package:frontend/widgets/sidebar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,89 +31,98 @@ class _DetailMahasiswaPageState extends State<DetailMahasiswaPage> {
           blokMahasiswa.add(MahasiswaEventLoadList());
         }
       },
-      child: Scaffold(
-        appBar: AppBar(title: const Text('Detail mahasiswa')),
-        body: BlocConsumer<MahasiswaBloc, MahasiswaState>(
-          listener: (context, state) {
-            if (state is MahasiswaStateDeleted) {
-              ScaffoldMessenger.of(context)
-                  .showSnackBar(SnackBar(content: Text(state.message)));
-              context.read<MahasiswaBloc>().add(MahasiswaEventLoadList());
-              context.goNamed(Routes.mahasiswa);
-            } else if (state is MahasiswaStateError) {
-              ScaffoldMessenger.of(context)
-                  .showSnackBar(SnackBar(content: Text(state.message)));
-            }
-          },
-          builder: (context, state) {
-            if (state is MahasiswaStateLoading) {
-              return const Center(child: CircularProgressIndicator());
-            }
+      child: Row(
+        children: [
+          const Sidebar(),
+          Expanded(
+            child: Scaffold(
+              appBar: const Header(title: 'Detail mahasiswa'),
+              body: BlocConsumer<MahasiswaBloc, MahasiswaState>(
+                listener: (context, state) {
+                  if (state is MahasiswaStateDeleted) {
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(state.message)));
+                    context.read<MahasiswaBloc>().add(MahasiswaEventLoadList());
+                    context.goNamed(Routes.mahasiswa);
+                  } else if (state is MahasiswaStateError) {
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(state.message)));
+                  }
+                },
+                builder: (context, state) {
+                  if (state is MahasiswaStateLoading) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
 
-            if (state is MahasiswaStateError) {
-              return Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(state.message),
-                    TextButton(
-                      onPressed: () {
-                        context.read<MahasiswaBloc>().add(
-                          MahasiswaEventLoad(widget.mahasiswaId),
-                        );
-                      },
-                      child: const Text('Coba lagi'),
-                    ),
-                  ],
-                ),
-              );
-            }
+                  if (state is MahasiswaStateError) {
+                    return Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(state.message),
+                          TextButton(
+                            onPressed: () {
+                              context.read<MahasiswaBloc>().add(
+                                MahasiswaEventLoad(widget.mahasiswaId),
+                              );
+                            },
+                            child: const Text('Coba lagi'),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
 
-            if (state is MahasiswaStateLoaded &&
-                state.mahasiswa.id.toString() == widget.mahasiswaId) {
-              return ListView(
-                children: [
-                  ListTile(
-                    title: const Text('Nama'),
-                    subtitle: Text(state.mahasiswa.nama),
-                  ),
-                  ListTile(
-                    title: const Text('NIM'),
-                    subtitle: Text(state.mahasiswa.nim),
-                  ),
-                  ListTile(
-                    title: const Text('Program studi'),
-                    subtitle: Text(state.mahasiswa.programStudi),
-                  ),
-                  ListTile(
-                    title: const Text('Angkatan'),
-                    subtitle: Text(state.mahasiswa.angkatan.toString()),
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      context.pushNamed(
-                        Routes.ubahMahasiswa,
-                        pathParameters: {'mahasiswaId': widget.mahasiswaId},
-                        extra: state.mahasiswa,
-                      );
-                    },
-                    child: const Text('Ubah data'),
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      context.read<MahasiswaBloc>().add(
-                        MahasiswaEventDelete(widget.mahasiswaId),
-                      );
-                    },
-                    child: const Text('Hapus mahasiswa'),
-                  ),
-                ],
-              );
-            }
+                  if (state is MahasiswaStateLoaded &&
+                      state.mahasiswa.id.toString() == widget.mahasiswaId) {
+                    return ListView(
+                      children: [
+                        ListTile(
+                          title: const Text('Nama'),
+                          subtitle: Text(state.mahasiswa.nama),
+                        ),
+                        ListTile(
+                          title: const Text('NIM'),
+                          subtitle: Text(state.mahasiswa.nim),
+                        ),
+                        ListTile(
+                          title: const Text('Program studi'),
+                          subtitle: Text(state.mahasiswa.programStudi),
+                        ),
+                        ListTile(
+                          title: const Text('Angkatan'),
+                          subtitle: Text(state.mahasiswa.angkatan.toString()),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            context.pushNamed(
+                              Routes.ubahMahasiswa,
+                              pathParameters: {
+                                'mahasiswaId': widget.mahasiswaId,
+                              },
+                              extra: state.mahasiswa,
+                            );
+                          },
+                          child: const Text('Ubah data'),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            context.read<MahasiswaBloc>().add(
+                              MahasiswaEventDelete(widget.mahasiswaId),
+                            );
+                          },
+                          child: const Text('Hapus mahasiswa'),
+                        ),
+                      ],
+                    );
+                  }
 
-            return const Center(child: CircularProgressIndicator());
-          },
-        ),
+                  return const Center(child: CircularProgressIndicator());
+                },
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

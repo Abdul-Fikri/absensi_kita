@@ -1,5 +1,7 @@
-import 'package:flutter/widgets.dart';
 import 'package:frontend/models/jadwal_matakuliah.dart';
+import 'package:frontend/widgets/header.dart';
+import 'package:frontend/widgets/sidebar.dart';
+import 'package:material_ui/material_ui.dart';
 
 class DetailJadwalMatakuliahPage extends StatelessWidget {
   const DetailJadwalMatakuliahPage({
@@ -13,6 +15,16 @@ class DetailJadwalMatakuliahPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Placeholder();
+    return Row(
+      children: [
+        const Sidebar(),
+        Expanded(
+          child: Scaffold(
+            appBar: const Header(title: 'Detail Jadwal Kuliah'),
+            body: const Placeholder(),
+          ),
+        ),
+      ],
+    );
   }
 }

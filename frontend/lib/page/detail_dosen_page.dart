@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:frontend/bloc/dosen_bloc.dart';
 import 'package:frontend/routes/router.dart';
+import 'package:frontend/widgets/header.dart';
+import 'package:frontend/widgets/sidebar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,81 +31,88 @@ class _DetailDosenPageState extends State<DetailDosenPage> {
           blokDosen.add(DosenEventLoadList());
         }
       },
-      child: Scaffold(
-        appBar: AppBar(title: const Text('Detail dosen')),
-        body: BlocConsumer<DosenBloc, DosenState>(
-          listener: (context, state) {
-            if (state is DosenStateDeleted) {
-              ScaffoldMessenger.of(context)
-                  .showSnackBar(SnackBar(content: Text(state.message)));
-              context.read<DosenBloc>().add(DosenEventLoadList());
-              context.goNamed(Routes.dosen);
-            } else if (state is DosenStateError) {
-              ScaffoldMessenger.of(context)
-                  .showSnackBar(SnackBar(content: Text(state.message)));
-            }
-          },
-          builder: (context, state) {
-            if (state is DosenStateLoading) {
-              return const Center(child: CircularProgressIndicator());
-            }
+      child: Row(
+        children: [
+          const Sidebar(),
+          Expanded(
+            child: Scaffold(
+              appBar: const Header(title: 'Detail dosen'),
+              body: BlocConsumer<DosenBloc, DosenState>(
+                listener: (context, state) {
+                  if (state is DosenStateDeleted) {
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(state.message)));
+                    context.read<DosenBloc>().add(DosenEventLoadList());
+                    context.goNamed(Routes.dosen);
+                  } else if (state is DosenStateError) {
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(state.message)));
+                  }
+                },
+                builder: (context, state) {
+                  if (state is DosenStateLoading) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
 
-            if (state is DosenStateError) {
-              return Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(state.message),
-                    TextButton(
-                      onPressed: () {
-                        context.read<DosenBloc>().add(
-                          DosenEventLoad(widget.dosenId),
-                        );
-                      },
-                      child: const Text('Coba lagi'),
-                    ),
-                  ],
-                ),
-              );
-            }
+                  if (state is DosenStateError) {
+                    return Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(state.message),
+                          TextButton(
+                            onPressed: () {
+                              context.read<DosenBloc>().add(
+                                DosenEventLoad(widget.dosenId),
+                              );
+                            },
+                            child: const Text('Coba lagi'),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
 
-            if (state is DosenStateLoaded &&
-                state.dosen.id.toString() == widget.dosenId) {
-              return ListView(
-                children: [
-                  ListTile(
-                    title: const Text('Nama'),
-                    subtitle: Text(state.dosen.nama),
-                  ),
-                  ListTile(
-                    title: const Text('NIDN'),
-                    subtitle: Text(state.dosen.nidn ?? 'Tidak diisi'),
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      context.pushNamed(
-                        Routes.ubahDosen,
-                        pathParameters: {'dosenId': widget.dosenId},
-                        extra: state.dosen,
-                      );
-                    },
-                    child: const Text('Ubah data'),
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      context.read<DosenBloc>().add(
-                        DosenEventDelete(widget.dosenId),
-                      );
-                    },
-                    child: const Text('Hapus dosen'),
-                  ),
-                ],
-              );
-            }
+                  if (state is DosenStateLoaded &&
+                      state.dosen.id.toString() == widget.dosenId) {
+                    return ListView(
+                      children: [
+                        ListTile(
+                          title: const Text('Nama'),
+                          subtitle: Text(state.dosen.nama),
+                        ),
+                        ListTile(
+                          title: const Text('NIDN'),
+                          subtitle: Text(state.dosen.nidn ?? 'Tidak diisi'),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            context.pushNamed(
+                              Routes.ubahDosen,
+                              pathParameters: {'dosenId': widget.dosenId},
+                              extra: state.dosen,
+                            );
+                          },
+                          child: const Text('Ubah data'),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            context.read<DosenBloc>().add(
+                              DosenEventDelete(widget.dosenId),
+                            );
+                          },
+                          child: const Text('Hapus dosen'),
+                        ),
+                      ],
+                    );
+                  }
 
-            return const Center(child: CircularProgressIndicator());
-          },
-        ),
+                  return const Center(child: CircularProgressIndicator());
+                },
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
