@@ -24,7 +24,7 @@ class Sidebar extends StatelessWidget {
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(
-                        color: const Color.fromARGB(255, 0, 0, 0),
+                        color: const Color.fromARGB(121, 35, 5, 63),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: const Icon(
@@ -48,7 +48,7 @@ class Sidebar extends StatelessWidget {
               ),
               Expanded(
                 child: ListTileTheme(
-                  selectedTileColor: const Color.fromARGB(255, 0, 0, 0),
+                  selectedTileColor: const Color.fromARGB(121, 35, 5, 63),
                   selectedColor: const Color(0xFFDCE4F7),
                   iconColor: const Color(0xFFDCE4F7),
                   textColor: const Color(0xFFDCE4F7),
