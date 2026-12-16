@@ -12,9 +12,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class Prodi extends Model
 {
-    public const CREATED_AT = 'dibuat_pada';
-    public const UPDATED_AT = 'diperbarui_pada';
-
     protected $table = 'prodi';
 
     public function mahasiswa(): HasMany

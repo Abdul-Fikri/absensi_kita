@@ -1,15 +1,17 @@
+import 'package:frontend/models/prodi.dart';
+
 class Mahasiswa {
   int? id;
   String nim;
   String nama;
-  String programStudi;
+  Prodi prodi;
   int angkatan;
 
   Mahasiswa({
     this.id,
     required this.nim,
     required this.nama,
-    required this.programStudi,
+    required this.prodi,
     required this.angkatan,
   });
 
@@ -17,14 +19,14 @@ class Mahasiswa {
     id: json['id'],
     nim: json['nim'],
     nama: json['nama'],
-    programStudi: json['program_studi'],
+    prodi: Prodi.fromJson(json['prodi']),
     angkatan: int.parse(json['angkatan'].toString()),
   );
 
   Map<String, dynamic> toJson() => {
     'nim': nim,
     'nama': nama,
-    'program_studi': programStudi,
+    'prodi_id': prodi.id,
     'angkatan': angkatan,
   };
 }

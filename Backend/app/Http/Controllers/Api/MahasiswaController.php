@@ -14,7 +14,7 @@ class MahasiswaController extends Controller
     public function index(): JsonResponse
     {
         return response()->json([
-            'data' => Mahasiswa::all(),
+            'data' => Mahasiswa::with('prodi')->get(),
         ]);
     }
 
@@ -23,10 +23,10 @@ class MahasiswaController extends Controller
         $data = $request->validate([
             'nim' => ['required', 'string', 'max:20', Rule::unique('mahasiswa', 'nim')],
             'nama' => ['required', 'string', 'max:100'],
-            'program_studi' => ['required', 'string', 'max:100'],
+            'prodi_id' => ['required', 'integer', 'exists:prodi,id'],
             'angkatan' => ['required', 'integer', 'between:1901,2155'],
         ]);
-        $mahasiswa = Mahasiswa::create($data);
+        $mahasiswa = Mahasiswa::create($data)->load('prodi');
 
         return response()->json([
             'pesan' => 'Data mahasiswa berhasil dibuat.',
@@ -36,7 +36,7 @@ class MahasiswaController extends Controller
 
     public function show(string $id): JsonResponse
     {
-        $mahasiswa = Mahasiswa::findOrFail($id);
+        $mahasiswa = Mahasiswa::with('prodi')->findOrFail($id);
 
         return response()->json([
             'data' => $mahasiswa,
@@ -49,14 +49,14 @@ class MahasiswaController extends Controller
         $data = $request->validate([
             'nim' => ['required', 'string', 'max:20', Rule::unique('mahasiswa', 'nim')->ignore($id)],
             'nama' => ['required', 'string', 'max:100'],
-            'program_studi' => ['required', 'string', 'max:100'],
+            'prodi_id' => ['required', 'integer', 'exists:prodi,id'],
             'angkatan' => ['required', 'integer', 'between:1901,2155'],
         ]);
         $mahasiswa->update($data);
 
         return response()->json([
             'pesan' => 'Data mahasiswa berhasil diperbarui.',
-            'data' => $mahasiswa->refresh(),
+            'data' => $mahasiswa->refresh()->load('prodi'),
         ]);
     }
 
