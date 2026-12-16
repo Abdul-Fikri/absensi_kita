@@ -15,9 +15,7 @@ class MataKuliah extends Model
 
     protected $table = 'mata_kuliah';
 
-    /**
-     * @return HasMany<Absensi, $this>
-     */
+
     public function absensi(): HasMany
     {
         return $this->hasMany(Absensi::class);

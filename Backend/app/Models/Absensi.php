@@ -15,25 +15,18 @@ class Absensi extends Model
 
     protected $table = 'absensi';
 
-    /**
-     * @return BelongsTo<Mahasiswa, $this>
-     */
     public function mahasiswa(): BelongsTo
     {
         return $this->belongsTo(Mahasiswa::class);
     }
 
-    /**
-     * @return BelongsTo<Dosen, $this>
-     */
+
     public function dosen(): BelongsTo
     {
         return $this->belongsTo(Dosen::class);
     }
 
-    /**
-     * @return BelongsTo<MataKuliah, $this>
-     */
+
     public function mataKuliah(): BelongsTo
     {
         return $this->belongsTo(MataKuliah::class);

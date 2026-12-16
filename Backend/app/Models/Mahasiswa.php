@@ -15,9 +15,7 @@ class Mahasiswa extends Model
 
     protected $table = 'mahasiswa';
 
-    /**
-     * @return array<string, string>
-     */
+
     protected function casts(): array
     {
         return [
@@ -25,9 +23,6 @@ class Mahasiswa extends Model
         ];
     }
 
-    /**
-     * @return HasMany<Absensi, $this>
-     */
     public function absensi(): HasMany
     {
         return $this->hasMany(Absensi::class);

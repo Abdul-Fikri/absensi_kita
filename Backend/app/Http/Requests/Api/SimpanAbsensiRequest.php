@@ -8,19 +8,12 @@ use Illuminate\Validation\Rule;
 
 class SimpanAbsensiRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
+
     public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, array<int, mixed>>
-     */
     public function rules(): array
     {
         $id = $this->route('id');
@@ -42,11 +35,7 @@ class SimpanAbsensiRequest extends FormRequest
         ];
     }
 
-    /**
-     * Get the validation messages.
-     *
-     * @return array<string, string>
-     */
+
     public function messages(): array
     {
         return [

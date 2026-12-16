@@ -7,19 +7,13 @@ use Illuminate\Validation\Rule;
 
 class SimpanMataKuliahRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
+
     public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, array<int, mixed>>
-     */
+
     public function rules(): array
     {
         return [
@@ -29,11 +23,7 @@ class SimpanMataKuliahRequest extends FormRequest
         ];
     }
 
-    /**
-     * Get the validation messages.
-     *
-     * @return array<string, string>
-     */
+
     public function messages(): array
     {
         return [
@@ -46,8 +36,8 @@ class SimpanMataKuliahRequest extends FormRequest
             'nama_mata_kuliah.max' => 'Nama mata kuliah maksimal 100 karakter.',
             'sks.required' => 'SKS wajib diisi.',
             'sks.integer' => 'SKS harus berupa angka bulat.',
-            'sks.min' => 'SKS harus lebih besar dari nol.',
-            'sks.max' => 'SKS maksimal 255.',
+            'sks.min' => 'Minimal 1.',
+            'sks.max' => 'maksimal 255.',
         ];
     }
 }

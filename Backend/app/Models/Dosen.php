@@ -15,9 +15,6 @@ class Dosen extends Model
 
     protected $table = 'dosen';
 
-    /**
-     * @return HasMany<Absensi, $this>
-     */
     public function absensi(): HasMany
     {
         return $this->hasMany(Absensi::class);

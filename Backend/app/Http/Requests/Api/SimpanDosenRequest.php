@@ -7,19 +7,13 @@ use Illuminate\Validation\Rule;
 
 class SimpanDosenRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
+   
     public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, array<int, mixed>>
-     */
+
     public function rules(): array
     {
         return [
@@ -28,20 +22,16 @@ class SimpanDosenRequest extends FormRequest
         ];
     }
 
-    /**
-     * Get the validation messages.
-     *
-     * @return array<string, string>
-     */
+    
     public function messages(): array
     {
         return [
-            'nidn.string' => 'NIDN harus berupa teks.',
-            'nidn.max' => 'NIDN maksimal 20 karakter.',
+            'nidn.string' => 'harus berupa teks.',
+            'nidn.max' => 'maksimal 20.',
             'nidn.unique' => 'NIDN sudah digunakan.',
-            'nama.required' => 'Nama dosen wajib diisi.',
-            'nama.string' => 'Nama dosen harus berupa teks.',
-            'nama.max' => 'Nama dosen maksimal 100 karakter.',
+            'nama.required' => 'Nama wajib diisi.',
+            'nama.string' => 'Nama harus berupa teks.',
+            'nama.max' => 'maksimal 100 karakter.',
         ];
     }
 }
