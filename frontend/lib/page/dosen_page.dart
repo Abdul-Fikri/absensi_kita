@@ -5,9 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DosenPage extends StatelessWidget {
-  DosenPage({super.key});
-
-  final cariController = TextEditingController();
+  const DosenPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -15,23 +13,6 @@ class DosenPage extends StatelessWidget {
       appBar: AppBar(title: const Text('Dosen')),
       body: Column(
         children: [
-          TextField(
-            controller: cariController,
-            decoration: InputDecoration(
-              labelText: 'Cari dosen',
-              suffixIcon: IconButton(
-                onPressed: () {
-                  context.read<DosenBloc>().add(
-                    DosenEventLoadList(cariController.text, 1),
-                  );
-                },
-                icon: const Icon(Icons.search),
-              ),
-            ),
-            onSubmitted: (nilai) {
-              context.read<DosenBloc>().add(DosenEventLoadList(nilai, 1));
-            },
-          ),
           TextButton(
             onPressed: () => context.pushNamed(Routes.tambahDosen),
             child: const Text('Tambah dosen'),
@@ -58,7 +39,7 @@ class DosenPage extends StatelessWidget {
                         TextButton(
                           onPressed: () {
                             context.read<DosenBloc>().add(
-                              DosenEventLoadList(cariController.text, 1),
+                              DosenEventLoadList(1),
                             );
                           },
                           child: const Text('Coba lagi'),
@@ -108,7 +89,6 @@ class DosenPage extends StatelessWidget {
                                     ? () {
                                         context.read<DosenBloc>().add(
                                           DosenEventLoadList(
-                                            cariController.text,
                                             state.halamanSaatIni - 1,
                                           ),
                                         );
@@ -122,7 +102,6 @@ class DosenPage extends StatelessWidget {
                                     ? () {
                                         context.read<DosenBloc>().add(
                                           DosenEventLoadList(
-                                            cariController.text,
                                             state.halamanSaatIni + 1,
                                           ),
                                         );

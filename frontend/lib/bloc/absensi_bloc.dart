@@ -129,24 +129,6 @@ class AbsensiBloc extends Bloc<AbsensiEvent, AbsensiState> {
           'per_halaman': 10,
           'halaman': event.halaman,
         };
-        if (event.cari.trim().isNotEmpty) {
-          parameter['cari'] = event.cari.trim();
-        }
-        if (event.tanggal.trim().isNotEmpty) {
-          parameter['tanggal'] = event.tanggal.trim();
-        }
-        if (event.mahasiswaId.trim().isNotEmpty) {
-          parameter['mahasiswa_id'] = event.mahasiswaId.trim();
-        }
-        if (event.dosenId.trim().isNotEmpty) {
-          parameter['dosen_id'] = event.dosenId.trim();
-        }
-        if (event.mataKuliahId.trim().isNotEmpty) {
-          parameter['mata_kuliah_id'] = event.mataKuliahId.trim();
-        }
-        if (event.status.trim().isNotEmpty) {
-          parameter['status'] = event.status.trim();
-        }
         final response = await dio.get('/absensi', queryParameters: parameter);
         emit(
           AbsensiStateLoadedList(

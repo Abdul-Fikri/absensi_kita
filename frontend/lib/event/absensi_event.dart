@@ -6,23 +6,9 @@ sealed class AbsensiEvent {}
 class AbsensiEventLoadOptions extends AbsensiEvent {}
 
 class AbsensiEventLoadList extends AbsensiEvent {
-  final String cari;
   final int halaman;
-  final String tanggal;
-  final String mahasiswaId;
-  final String dosenId;
-  final String mataKuliahId;
-  final String status;
 
-  AbsensiEventLoadList(
-    this.cari,
-    this.halaman,
-    this.tanggal,
-    this.mahasiswaId,
-    this.dosenId,
-    this.mataKuliahId,
-    this.status,
-  );
+  AbsensiEventLoadList(this.halaman);
 }
 
 class AbsensiEventLoad extends AbsensiEvent {

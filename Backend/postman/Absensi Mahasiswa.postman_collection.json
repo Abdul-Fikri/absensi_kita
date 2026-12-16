@@ -44,11 +44,11 @@
       "name": "Mahasiswa",
       "item": [
         {
-          "name": "Daftar mahasiswa (cari, urutkan, pagination)",
+          "name": "Daftar mahasiswa (pagination)",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/mahasiswa?cari=PM-&urutkan=nama&arah=asc&per_halaman=10&halaman=1"
+            "url": "{{baseUrl}}/mahasiswa?per_halaman=10&halaman=1"
           }
         },
         {
@@ -324,11 +324,11 @@
           }
         },
         {
-          "name": "Filter absensi berdasarkan relasi, tanggal, dan status",
+          "name": "Daftar absensi (urutkan, pagination)",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/absensi?status=Hadir&mahasiswa_id={{mahasiswaId}}&dosen_id={{dosenId}}&mata_kuliah_id={{mataKuliahId}}&tanggal=2026-09-01&per_halaman=10&halaman=1"
+            "url": "{{baseUrl}}/absensi?urutkan=tanggal&arah=desc&per_halaman=10&halaman=1"
           }
         },
         {

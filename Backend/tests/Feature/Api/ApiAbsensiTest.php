@@ -13,17 +13,15 @@ class ApiAbsensiTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_api_mahasiswa_mendukung_daftar_detail_crud_dan_pencarian(): void
+    public function test_api_mahasiswa_mendukung_daftar_detail_crud(): void
     {
         $mahasiswa = $this->buatMahasiswa('M001', 'Alya Putri');
-        $this->buatMahasiswa('M003', 'Alma Putri');
+        $this->buatMahasiswa('M003', 'Bima Putri');
 
-        $responsDaftar = $this->getJson('/api/mahasiswa?cari=Al&urutkan=nama&arah=asc&per_halaman=1')
+        $this->getJson('/api/mahasiswa')
             ->assertOk()
-            ->assertJsonPath('data.0.nim', 'M003')
-            ->assertJsonPath('halaman.jumlah_data', 2)
-            ->assertJsonPath('halaman.data_per_halaman', 1);
-        $this->assertSame(2024, $responsDaftar->json('data.0.angkatan'));
+            ->assertJsonCount(2, 'data')
+            ->assertJsonFragment(['nim' => 'M001', 'nama' => 'Alya Putri']);
 
         $this->postJson('/api/mahasiswa', [])
             ->assertUnprocessable()
@@ -160,7 +158,7 @@ class ApiAbsensiTest extends TestCase
         $this->deleteJson("/api/mata-kuliah/{$mataKuliah->id}")->assertNoContent();
     }
 
-    public function test_api_absensi_mendukung_crud_filter_validasi_duplikasi_dan_relasi(): void
+    public function test_api_absensi_mendukung_crud_validasi_duplikasi_dan_relasi(): void
     {
         $this->postJson('/api/absensi', [])
             ->assertUnprocessable()
@@ -190,13 +188,18 @@ class ApiAbsensiTest extends TestCase
             ->assertJsonPath('data.dosen.nidn', '1234567890')
             ->assertJsonPath('data.mata_kuliah.kode_mata_kuliah', 'IF101');
 
+        $mahasiswaLain = $this->buatMahasiswa('M002');
+        $this->postJson('/api/absensi', array_merge($dataAbsensi, [
+            'mahasiswa_id' => $mahasiswaLain->id,
+        ]))->assertCreated();
+
         $this->getJson("/api/absensi/{$idAbsensi}")
             ->assertOk()
             ->assertJsonPath('data.status', 'Hadir');
 
         $this->getJson('/api/absensi?status=Hadir&mahasiswa_id='.$mahasiswa->id.'&dosen_id='.$dosen->id.'&mata_kuliah_id='.$mataKuliah->id.'&tanggal=2026-09-01')
             ->assertOk()
-            ->assertJsonPath('halaman.jumlah_data', 1);
+            ->assertJsonPath('halaman.jumlah_data', 2);
 
         $this->postJson('/api/absensi', $dataAbsensi)
             ->assertUnprocessable()

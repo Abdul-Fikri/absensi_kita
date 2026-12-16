@@ -46,7 +46,7 @@ final router = GoRouter(
           jalurSebelumnya.first == 'mahasiswa' &&
           jalurSebelumnya[1] != 'tambah';
       if (bagianJalur.length == 1 && !dariDetail) {
-        blokMahasiswa.add(MahasiswaEventLoadList('', 1));
+        blokMahasiswa.add(MahasiswaEventLoadList(1));
       } else if (bagianJalur.length == 2 && bagianJalur[1] != 'tambah') {
         blokMahasiswa.add(MahasiswaEventLoad(bagianJalur[1]));
       }
@@ -57,7 +57,7 @@ final router = GoRouter(
           jalurSebelumnya.first == 'dosen' &&
           jalurSebelumnya[1] != 'tambah';
       if (bagianJalur.length == 1 && !dariDetail) {
-        blokDosen.add(DosenEventLoadList('', 1));
+        blokDosen.add(DosenEventLoadList(1));
       } else if (bagianJalur.length == 2 && bagianJalur[1] != 'tambah') {
         blokDosen.add(DosenEventLoad(bagianJalur[1]));
       }
@@ -68,7 +68,7 @@ final router = GoRouter(
           jalurSebelumnya.first == 'mata-kuliah' &&
           jalurSebelumnya[1] != 'tambah';
       if (bagianJalur.length == 1 && !dariDetail) {
-        blokMataKuliah.add(MataKuliahEventLoadList('', 1));
+        blokMataKuliah.add(MataKuliahEventLoadList(1));
       } else if (bagianJalur.length == 2 && bagianJalur[1] != 'tambah') {
         blokMataKuliah.add(MataKuliahEventLoad(bagianJalur[1]));
       }
@@ -80,7 +80,7 @@ final router = GoRouter(
           jalurSebelumnya[1] != 'tambah';
       if (bagianJalur.length == 1 && !dariDetail) {
         if (blokAbsensi.dataRelasiDimuat) {
-          blokAbsensi.add(AbsensiEventLoadList('', 1, '', '', '', '', ''));
+          blokAbsensi.add(AbsensiEventLoadList(1));
         } else if (blokAbsensi.state is! AbsensiStateOptionsLoading) {
           blokAbsensi.add(AbsensiEventLoadOptions());
         }
@@ -98,9 +98,6 @@ final router = GoRouter(
     return const Allow();
   },
   routes: [
-    // KALAU 1 LEVEL -> Push Replacement
-    // KALAU SUB LEVEL -> Push (biasa)
-    // Prioritas dalam pebuatan GoRoute (Urutan dari atas -> bawah)
     GoRoute(
       path: '/',
       name: Routes.home,
@@ -109,7 +106,7 @@ final router = GoRouter(
         GoRoute(
           path: 'mahasiswa',
           name: Routes.mahasiswa,
-          builder: (context, state) => MahasiswaPage(),
+          builder: (context, state) => const MahasiswaPage(),
           routes: [
             GoRoute(
               path: 'tambah',
@@ -141,7 +138,7 @@ final router = GoRouter(
         GoRoute(
           path: 'dosen',
           name: Routes.dosen,
-          builder: (context, state) => DosenPage(),
+          builder: (context, state) => const DosenPage(),
           routes: [
             GoRoute(
               path: 'tambah',
@@ -172,7 +169,7 @@ final router = GoRouter(
         GoRoute(
           path: 'mata-kuliah',
           name: Routes.mataKuliah,
-          builder: (context, state) => MataKuliahPage(),
+          builder: (context, state) => const MataKuliahPage(),
           routes: [
             GoRoute(
               path: 'tambah',
@@ -204,7 +201,7 @@ final router = GoRouter(
         GoRoute(
           path: 'absensi',
           name: Routes.absensi,
-          builder: (context, state) => AbsensiPage(),
+          builder: (context, state) => const AbsensiPage(),
           routes: [
             GoRoute(
               path: 'tambah',

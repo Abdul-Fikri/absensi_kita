@@ -11,22 +11,22 @@
 
 | Entitas | Method | Endpoint | Keterangan |
 |---|---|---|---|
-| Mahasiswa | GET | `/mahasiswa` | Daftar, pencarian, pengurutan, pagination |
+| Mahasiswa | GET | `/mahasiswa` | Daftar, pengurutan, pagination |
 | Mahasiswa | GET | `/mahasiswa/{id}` | Detail |
 | Mahasiswa | POST | `/mahasiswa` | Membuat data |
 | Mahasiswa | PUT | `/mahasiswa/{id}` | Memperbarui seluruh data |
 | Mahasiswa | DELETE | `/mahasiswa/{id}` | Menghapus data |
-| Dosen | GET | `/dosen` | Daftar, pencarian, pengurutan, pagination |
+| Dosen | GET | `/dosen` | Daftar, pengurutan, pagination |
 | Dosen | GET | `/dosen/{id}` | Detail |
 | Dosen | POST | `/dosen` | Membuat data |
 | Dosen | PUT | `/dosen/{id}` | Memperbarui seluruh data |
 | Dosen | DELETE | `/dosen/{id}` | Menghapus data |
-| Mata kuliah | GET | `/mata-kuliah` | Daftar, pencarian, pengurutan, pagination |
+| Mata kuliah | GET | `/mata-kuliah` | Daftar, pengurutan, pagination |
 | Mata kuliah | GET | `/mata-kuliah/{id}` | Detail |
 | Mata kuliah | POST | `/mata-kuliah` | Membuat data |
 | Mata kuliah | PUT | `/mata-kuliah/{id}` | Memperbarui seluruh data |
 | Mata kuliah | DELETE | `/mata-kuliah/{id}` | Menghapus data |
-| Absensi | GET | `/absensi` | Daftar, pencarian, filter, pengurutan, pagination |
+| Absensi | GET | `/absensi` | Daftar, pengurutan, pagination |
 | Absensi | GET | `/absensi/{id}` | Detail beserta mahasiswa, dosen, dan mata kuliah |
 | Absensi | POST | `/absensi` | Membuat data |
 | Absensi | PUT | `/absensi/{id}` | Memperbarui seluruh data |
@@ -40,7 +40,6 @@ Semua endpoint daftar menerima parameter berikut:
 
 | Parameter | Keterangan |
 |---|---|
-| `cari` | Pencarian teks. Mahasiswa: NIM/nama/program studi; dosen: NIDN/nama; mata kuliah: kode/nama; absensi: status/tanggal/keterangan. |
 | `urutkan` | Kolom pengurutan yang diizinkan untuk entitas terkait. |
 | `arah` | `asc` atau `desc`. |
 | `per_halaman` | Jumlah data per halaman, 1 sampai 100; bawaan 15. |
@@ -53,13 +52,11 @@ Kolom pengurutan aman:
 - Mata kuliah: `id`, `kode_mata_kuliah`, `nama_mata_kuliah`, `sks`.
 - Absensi: `id`, `tanggal`, `pertemuan`, `status`, `dibuat_pada`.
 
-Daftar absensi juga menerima filter opsional `tanggal`, `mahasiswa_id`, `dosen_id`, `mata_kuliah_id`, dan `status`.
-
 Contoh:
 
 ```text
-GET /api/mahasiswa?cari=Informatika&urutkan=nama&arah=asc&per_halaman=10&halaman=1
-GET /api/absensi?tanggal=2026-09-01&mahasiswa_id=1&dosen_id=1&mata_kuliah_id=1&status=Hadir&per_halaman=20
+GET /api/mahasiswa?urutkan=nama&arah=asc&per_halaman=10&halaman=1
+GET /api/absensi?urutkan=tanggal&arah=desc&per_halaman=20&halaman=1
 ```
 
 Response daftar:

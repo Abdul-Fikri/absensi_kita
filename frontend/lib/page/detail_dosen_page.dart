@@ -15,7 +15,7 @@ class DetailDosenPage extends StatelessWidget {
     return PopScope<void>(
       onPopInvokedWithResult: (didPop, hasil) {
         if (didPop) {
-          blokDosen.add(DosenEventLoadList('', 1));
+          blokDosen.add(DosenEventLoadList(1));
         }
       },
       child: Scaffold(

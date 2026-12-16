@@ -5,9 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MataKuliahPage extends StatelessWidget {
-  MataKuliahPage({super.key});
-
-  final cariController = TextEditingController();
+  const MataKuliahPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -15,25 +13,6 @@ class MataKuliahPage extends StatelessWidget {
       appBar: AppBar(title: const Text('Mata Kuliah')),
       body: Column(
         children: [
-          TextField(
-            controller: cariController,
-            decoration: InputDecoration(
-              labelText: 'Cari mata kuliah',
-              suffixIcon: IconButton(
-                onPressed: () {
-                  context.read<MataKuliahBloc>().add(
-                    MataKuliahEventLoadList(cariController.text, 1),
-                  );
-                },
-                icon: const Icon(Icons.search),
-              ),
-            ),
-            onSubmitted: (nilai) {
-              context.read<MataKuliahBloc>().add(
-                MataKuliahEventLoadList(nilai, 1),
-              );
-            },
-          ),
           TextButton(
             onPressed: () => context.pushNamed(Routes.tambahMataKuliah),
             child: const Text('Tambah mata kuliah'),
@@ -60,7 +39,7 @@ class MataKuliahPage extends StatelessWidget {
                         TextButton(
                           onPressed: () {
                             context.read<MataKuliahBloc>().add(
-                              MataKuliahEventLoadList(cariController.text, 1),
+                              MataKuliahEventLoadList(1),
                             );
                           },
                           child: const Text('Coba lagi'),
@@ -114,7 +93,6 @@ class MataKuliahPage extends StatelessWidget {
                                     ? () {
                                         context.read<MataKuliahBloc>().add(
                                           MataKuliahEventLoadList(
-                                            cariController.text,
                                             state.halamanSaatIni - 1,
                                           ),
                                         );
@@ -128,7 +106,6 @@ class MataKuliahPage extends StatelessWidget {
                                     ? () {
                                         context.read<MataKuliahBloc>().add(
                                           MataKuliahEventLoadList(
-                                            cariController.text,
                                             state.halamanSaatIni + 1,
                                           ),
                                         );

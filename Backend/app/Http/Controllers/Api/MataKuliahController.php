@@ -15,7 +15,6 @@ class MataKuliahController extends BaseApiController
         return $this->daftar(
             $request,
             MataKuliah::query(),
-            ['kode_mata_kuliah', 'nama_mata_kuliah'],
             ['id', 'kode_mata_kuliah', 'nama_mata_kuliah', 'sks'],
             'Daftar mata kuliah berhasil ditemukan.',
         );

@@ -2,28 +2,31 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Http\Requests\Api\SimpanMahasiswaRequest;
+use App\Http\Controllers\Controller;
 use App\Models\Mahasiswa;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\Response;
 
-class MahasiswaController extends BaseApiController
+class MahasiswaController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(): JsonResponse
     {
-        return $this->daftar(
-            $request,
-            Mahasiswa::query(),
-            ['nim', 'nama', 'program_studi'],
-            ['id', 'nim', 'nama', 'program_studi', 'angkatan'],
-            'Daftar mahasiswa berhasil ditemukan.',
-        );
+        return response()->json([
+            'data' => Mahasiswa::all(),
+        ]);
     }
 
-    public function store(SimpanMahasiswaRequest $request): JsonResponse
+    public function store(Request $request): JsonResponse
     {
-        $mahasiswa = Mahasiswa::create($request->validated());
+        $data = $request->validate([
+            'nim' => ['required', 'string', 'max:20', Rule::unique('mahasiswa', 'nim')],
+            'nama' => ['required', 'string', 'max:100'],
+            'program_studi' => ['required', 'string', 'max:100'],
+            'angkatan' => ['required', 'integer', 'between:1901,2155'],
+        ]);
+        $mahasiswa = Mahasiswa::create($data);
 
         return response()->json([
             'pesan' => 'Data mahasiswa berhasil dibuat.',
@@ -36,15 +39,20 @@ class MahasiswaController extends BaseApiController
         $mahasiswa = Mahasiswa::findOrFail($id);
 
         return response()->json([
-            'pesan' => 'Data mahasiswa berhasil ditemukan.',
             'data' => $mahasiswa,
         ]);
     }
 
-    public function update(SimpanMahasiswaRequest $request, string $id): JsonResponse
+    public function update(Request $request, string $id): JsonResponse
     {
         $mahasiswa = Mahasiswa::findOrFail($id);
-        $mahasiswa->update($request->validated());
+        $data = $request->validate([
+            'nim' => ['required', 'string', 'max:20', Rule::unique('mahasiswa', 'nim')->ignore($id)],
+            'nama' => ['required', 'string', 'max:100'],
+            'program_studi' => ['required', 'string', 'max:100'],
+            'angkatan' => ['required', 'integer', 'between:1901,2155'],
+        ]);
+        $mahasiswa->update($data);
 
         return response()->json([
             'pesan' => 'Data mahasiswa berhasil diperbarui.',
@@ -54,6 +62,9 @@ class MahasiswaController extends BaseApiController
 
     public function destroy(string $id): Response
     {
-        return $this->hapus(Mahasiswa::findOrFail($id));
+        $mahasiswa = Mahasiswa::findOrFail($id);
+        $mahasiswa->delete();
+
+        return response()->noContent();
     }
 }

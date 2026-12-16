@@ -15,7 +15,7 @@ class DetailMahasiswaPage extends StatelessWidget {
     return PopScope<void>(
       onPopInvokedWithResult: (didPop, hasil) {
         if (didPop) {
-          blokMahasiswa.add(MahasiswaEventLoadList('', 1));
+          blokMahasiswa.add(MahasiswaEventLoadList(1));
         }
       },
       child: Scaffold(

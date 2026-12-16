@@ -15,7 +15,6 @@ class DosenController extends BaseApiController
         return $this->daftar(
             $request,
             Dosen::query(),
-            ['nidn', 'nama'],
             ['id', 'nidn', 'nama'],
             'Daftar dosen berhasil ditemukan.',
         );

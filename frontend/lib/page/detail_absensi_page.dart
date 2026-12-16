@@ -15,7 +15,7 @@ class DetailAbsensiPage extends StatelessWidget {
     return PopScope<void>(
       onPopInvokedWithResult: (didPop, hasil) {
         if (didPop) {
-          blokAbsensi.add(AbsensiEventLoadList('', 1, '', '', '', '', ''));
+          blokAbsensi.add(AbsensiEventLoadList(1));
         }
       },
       child: Scaffold(

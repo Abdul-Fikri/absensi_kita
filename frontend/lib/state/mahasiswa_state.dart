@@ -7,15 +7,10 @@ final class MahasiswaStateInitial extends MahasiswaState {}
 
 final class MahasiswaStateLoadedList extends MahasiswaState {
   final List<Mahasiswa> mahasiswa;
-  final int halamanSaatIni;
-  final int jumlahHalaman;
-  final int jumlahData;
+
 
   MahasiswaStateLoadedList(
     this.mahasiswa,
-    this.halamanSaatIni,
-    this.jumlahHalaman,
-    this.jumlahData,
   );
 }
 

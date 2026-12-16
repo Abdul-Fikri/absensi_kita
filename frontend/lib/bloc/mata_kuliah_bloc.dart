@@ -20,9 +20,6 @@ class MataKuliahBloc extends Bloc<MataKuliahEvent, MataKuliahState> {
           'per_halaman': 10,
           'halaman': event.halaman,
         };
-        if (event.cari.trim().isNotEmpty) {
-          parameter['cari'] = event.cari.trim();
-        }
         final response = await dio.get(
           '/mata-kuliah',
           queryParameters: parameter,

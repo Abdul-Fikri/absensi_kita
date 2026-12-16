@@ -5,9 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MahasiswaPage extends StatelessWidget {
-  MahasiswaPage({super.key});
-
-  final cariController = TextEditingController();
+  const MahasiswaPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -15,25 +13,6 @@ class MahasiswaPage extends StatelessWidget {
       appBar: AppBar(title: const Text('Mahasiswa')),
       body: Column(
         children: [
-          TextField(
-            controller: cariController,
-            decoration: InputDecoration(
-              labelText: 'Cari mahasiswa',
-              suffixIcon: IconButton(
-                onPressed: () {
-                  context.read<MahasiswaBloc>().add(
-                    MahasiswaEventLoadList(cariController.text, 1),
-                  );
-                },
-                icon: const Icon(Icons.search),
-              ),
-            ),
-            onSubmitted: (nilai) {
-              context.read<MahasiswaBloc>().add(
-                MahasiswaEventLoadList(nilai, 1),
-              );
-            },
-          ),
           TextButton(
             onPressed: () => context.pushNamed(Routes.tambahMahasiswa),
             child: const Text('Tambah mahasiswa'),
@@ -60,7 +39,7 @@ class MahasiswaPage extends StatelessWidget {
                         TextButton(
                           onPressed: () {
                             context.read<MahasiswaBloc>().add(
-                              MahasiswaEventLoadList(cariController.text, 1),
+                              MahasiswaEventLoadList(1),
                             );
                           },
                           child: const Text('Coba lagi'),
@@ -104,40 +83,7 @@ class MahasiswaPage extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            '${state.halamanSaatIni}/${state.jumlahHalaman} · ${state.jumlahData} mahasiswa',
-                          ),
-                          Row(
-                            children: [
-                              IconButton(
-                                onPressed: state.halamanSaatIni > 1
-                                    ? () {
-                                        context.read<MahasiswaBloc>().add(
-                                          MahasiswaEventLoadList(
-                                            cariController.text,
-                                            state.halamanSaatIni - 1,
-                                          ),
-                                        );
-                                      }
-                                    : null,
-                                icon: const Icon(Icons.chevron_left),
-                              ),
-                              IconButton(
-                                onPressed:
-                                    state.halamanSaatIni < state.jumlahHalaman
-                                    ? () {
-                                        context.read<MahasiswaBloc>().add(
-                                          MahasiswaEventLoadList(
-                                            cariController.text,
-                                            state.halamanSaatIni + 1,
-                                          ),
-                                        );
-                                      }
-                                    : null,
-                                icon: const Icon(Icons.chevron_right),
-                              ),
-                            ],
-                          ),
+                          
                         ],
                       ),
                     ],

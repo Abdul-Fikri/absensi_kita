@@ -15,7 +15,7 @@ class DetailMataKuliahPage extends StatelessWidget {
     return PopScope<void>(
       onPopInvokedWithResult: (didPop, hasil) {
         if (didPop) {
-          blokMataKuliah.add(MataKuliahEventLoadList('', 1));
+          blokMataKuliah.add(MataKuliahEventLoadList(1));
         }
       },
       child: Scaffold(

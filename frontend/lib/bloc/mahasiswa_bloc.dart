@@ -18,9 +18,6 @@ class MahasiswaBloc extends Bloc<MahasiswaEvent, MahasiswaState> {
           'halaman': event.halaman,
           'per_halaman': 10,
         };
-        if (event.cari.trim().isNotEmpty) {
-          parameter['cari'] = event.cari.trim();
-        }
         final response = await dio.get(
           '/mahasiswa',
           queryParameters: parameter,
@@ -30,9 +27,6 @@ class MahasiswaBloc extends Bloc<MahasiswaEvent, MahasiswaState> {
             (response.data['data'] as List)
                 .map((data) => Mahasiswa.fromJson(data))
                 .toList(),
-            response.data['halaman']['halaman_saat_ini'],
-            response.data['halaman']['jumlah_halaman'],
-            response.data['halaman']['jumlah_data'],
           ),
         );
       } catch (e) {

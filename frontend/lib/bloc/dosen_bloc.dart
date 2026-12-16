@@ -18,9 +18,6 @@ class DosenBloc extends Bloc<DosenEvent, DosenState> {
           'halaman': event.halaman,
           'per_halaman': 10,
         };
-        if (event.cari.trim().isNotEmpty) {
-          parameter['cari'] = event.cari.trim();
-        }
         final response = await dio.get('/dosen', queryParameters: parameter);
         emit(
           DosenStateLoadedList(

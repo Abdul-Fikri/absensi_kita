@@ -4,10 +4,9 @@ part of '../bloc/mata_kuliah_bloc.dart';
 sealed class MataKuliahEvent {}
 
 class MataKuliahEventLoadList extends MataKuliahEvent {
-  final String cari;
   final int halaman;
 
-  MataKuliahEventLoadList(this.cari, this.halaman);
+  MataKuliahEventLoadList(this.halaman);
 }
 
 class MataKuliahEventLoad extends MataKuliahEvent {
