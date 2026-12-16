@@ -14,19 +14,12 @@ class DosenBloc extends Bloc<DosenEvent, DosenState> {
     on<DosenEventLoadList>((event, emit) async {
       try {
         emit(DosenStateLoading());
-        final parameter = <String, Object>{
-          'halaman': event.halaman,
-          'per_halaman': 10,
-        };
-        final response = await dio.get('/dosen', queryParameters: parameter);
+        final response = await dio.get('/dosen');
         emit(
           DosenStateLoadedList(
             (response.data['data'] as List)
                 .map((data) => Dosen.fromJson(data))
                 .toList(),
-            response.data['halaman']['halaman_saat_ini'],
-            response.data['halaman']['jumlah_halaman'],
-            response.data['halaman']['jumlah_data'],
           ),
         );
       } on DioException catch (e) {

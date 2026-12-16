@@ -4,8 +4,19 @@ import 'package:frontend/routes/router.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-class MataKuliahPage extends StatelessWidget {
+class MataKuliahPage extends StatefulWidget {
   const MataKuliahPage({super.key});
+
+  @override
+  State<MataKuliahPage> createState() => _MataKuliahPageState();
+}
+
+class _MataKuliahPageState extends State<MataKuliahPage> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<MataKuliahBloc>().add(MataKuliahEventLoadList());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +50,7 @@ class MataKuliahPage extends StatelessWidget {
                         TextButton(
                           onPressed: () {
                             context.read<MataKuliahBloc>().add(
-                              MataKuliahEventLoadList(1),
+                              MataKuliahEventLoadList(),
                             );
                           },
                           child: const Text('Coba lagi'),
@@ -79,43 +90,6 @@ class MataKuliahPage extends StatelessWidget {
                             );
                           },
                         ),
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            '${state.halamanSaatIni}/${state.jumlahHalaman} · ${state.jumlahData} mata kuliah',
-                          ),
-                          Row(
-                            children: [
-                              IconButton(
-                                onPressed: state.halamanSaatIni > 1
-                                    ? () {
-                                        context.read<MataKuliahBloc>().add(
-                                          MataKuliahEventLoadList(
-                                            state.halamanSaatIni - 1,
-                                          ),
-                                        );
-                                      }
-                                    : null,
-                                icon: const Icon(Icons.chevron_left),
-                              ),
-                              IconButton(
-                                onPressed:
-                                    state.halamanSaatIni < state.jumlahHalaman
-                                    ? () {
-                                        context.read<MataKuliahBloc>().add(
-                                          MataKuliahEventLoadList(
-                                            state.halamanSaatIni + 1,
-                                          ),
-                                        );
-                                      }
-                                    : null,
-                                icon: const Icon(Icons.chevron_right),
-                              ),
-                            ],
-                          ),
-                        ],
                       ),
                     ],
                   );

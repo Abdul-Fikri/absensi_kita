@@ -5,51 +5,85 @@ import 'package:frontend/routes/router.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-class FormAbsensiPage extends StatelessWidget {
-  FormAbsensiPage({super.key, this.absensi})
-    : mahasiswaIdController = TextEditingController(
-        text: absensi?.mahasiswaId.toString() ?? '',
-      ),
-      dosenIdController = TextEditingController(
-        text: absensi?.dosenId.toString() ?? '',
-      ),
-      mataKuliahIdController = TextEditingController(
-        text: absensi?.mataKuliahId.toString() ?? '',
-      ),
-      tanggalController = TextEditingController(text: absensi?.tanggal ?? ''),
-      pertemuanController = TextEditingController(
-        text: absensi?.pertemuan.toString() ?? '',
-      ),
-      statusController = TextEditingController(text: absensi?.status ?? ''),
-      keteranganController = TextEditingController(
-        text: absensi?.keterangan ?? '',
-      );
+class FormAbsensiPage extends StatefulWidget {
+  const FormAbsensiPage({super.key, this.absensi});
 
   final Absensi? absensi;
-  final TextEditingController mahasiswaIdController;
-  final TextEditingController dosenIdController;
-  final TextEditingController mataKuliahIdController;
-  final TextEditingController tanggalController;
-  final TextEditingController pertemuanController;
-  final TextEditingController statusController;
-  final TextEditingController keteranganController;
+
+  @override
+  State<FormAbsensiPage> createState() => _FormAbsensiPageState();
+}
+
+class _FormAbsensiPageState extends State<FormAbsensiPage> {
+  late final TextEditingController mahasiswaIdController;
+  late final TextEditingController dosenIdController;
+  late final TextEditingController mataKuliahIdController;
+  late final TextEditingController tanggalController;
+  late final TextEditingController pertemuanController;
+  late final TextEditingController statusController;
+  late final TextEditingController keteranganController;
   final formKey = GlobalKey<FormState>();
+
+  @override
+  void initState() {
+    super.initState();
+    final blokAbsensi = context.read<AbsensiBloc>();
+    if (!blokAbsensi.dataRelasiDimuat &&
+        blokAbsensi.state is! AbsensiStateOptionsLoading) {
+      blokAbsensi.add(AbsensiEventLoadOptions());
+    }
+
+    final absensi = widget.absensi;
+    mahasiswaIdController = TextEditingController(
+      text: absensi?.mahasiswaId.toString() ?? '',
+    );
+    dosenIdController = TextEditingController(
+      text: absensi?.dosenId.toString() ?? '',
+    );
+    mataKuliahIdController = TextEditingController(
+      text: absensi?.mataKuliahId.toString() ?? '',
+    );
+    tanggalController = TextEditingController(text: absensi?.tanggal ?? '');
+    pertemuanController = TextEditingController(
+      text: absensi?.pertemuan.toString() ?? '',
+    );
+    statusController = TextEditingController(text: absensi?.status ?? '');
+    keteranganController = TextEditingController(
+      text: absensi?.keterangan ?? '',
+    );
+  }
+
+  @override
+  void dispose() {
+    mahasiswaIdController.dispose();
+    dosenIdController.dispose();
+    mataKuliahIdController.dispose();
+    tanggalController.dispose();
+    pertemuanController.dispose();
+    statusController.dispose();
+    keteranganController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(absensi == null ? 'Tambah absensi' : 'Ubah absensi'),
+        title: Text(widget.absensi == null ? 'Tambah absensi' : 'Ubah absensi'),
       ),
       body: BlocConsumer<AbsensiBloc, AbsensiState>(
         listener: (context, state) {
           if (state is AbsensiStateSaved) {
             ScaffoldMessenger.of(context)
                 .showSnackBar(SnackBar(content: Text(state.message)));
+            context.read<AbsensiBloc>().add(AbsensiEventLoadList());
             context.goNamed(Routes.absensi);
           } else if (state is AbsensiStateUpdated) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('Data absensi berhasil diubah.')),
+            );
+            context.read<AbsensiBloc>().add(
+              AbsensiEventLoad(state.absensi.id.toString()),
             );
             context.goNamed(
               Routes.detailAbsensi,
@@ -242,7 +276,7 @@ class FormAbsensiPage extends StatelessWidget {
                       : () {
                           if (formKey.currentState!.validate()) {
                             final dataAbsensi = Absensi(
-                              id: absensi?.id,
+                              id: widget.absensi?.id,
                               mahasiswaId: int.parse(
                                 mahasiswaIdController.text,
                               ),
@@ -261,7 +295,7 @@ class FormAbsensiPage extends StatelessWidget {
                                   : keteranganController.text.trim(),
                             );
 
-                            if (absensi == null) {
+                            if (widget.absensi == null) {
                               context.read<AbsensiBloc>().add(
                                 AbsensiEventSave(dataAbsensi),
                               );

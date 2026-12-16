@@ -4,8 +4,19 @@ import 'package:frontend/routes/router.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-class DosenPage extends StatelessWidget {
+class DosenPage extends StatefulWidget {
   const DosenPage({super.key});
+
+  @override
+  State<DosenPage> createState() => _DosenPageState();
+}
+
+class _DosenPageState extends State<DosenPage> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<DosenBloc>().add(DosenEventLoadList());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,9 +49,7 @@ class DosenPage extends StatelessWidget {
                         Text(state.message),
                         TextButton(
                           onPressed: () {
-                            context.read<DosenBloc>().add(
-                              DosenEventLoadList(1),
-                            );
+                            context.read<DosenBloc>().add(DosenEventLoadList());
                           },
                           child: const Text('Coba lagi'),
                         ),
@@ -75,43 +84,6 @@ class DosenPage extends StatelessWidget {
                             );
                           },
                         ),
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            '${state.halamanSaatIni}/${state.jumlahHalaman} · ${state.jumlahData} dosen',
-                          ),
-                          Row(
-                            children: [
-                              IconButton(
-                                onPressed: state.halamanSaatIni > 1
-                                    ? () {
-                                        context.read<DosenBloc>().add(
-                                          DosenEventLoadList(
-                                            state.halamanSaatIni - 1,
-                                          ),
-                                        );
-                                      }
-                                    : null,
-                                icon: const Icon(Icons.chevron_left),
-                              ),
-                              IconButton(
-                                onPressed:
-                                    state.halamanSaatIni < state.jumlahHalaman
-                                    ? () {
-                                        context.read<DosenBloc>().add(
-                                          DosenEventLoadList(
-                                            state.halamanSaatIni + 1,
-                                          ),
-                                        );
-                                      }
-                                    : null,
-                                icon: const Icon(Icons.chevron_right),
-                              ),
-                            ],
-                          ),
-                        ],
                       ),
                     ],
                   );

@@ -4,10 +4,21 @@ import 'package:frontend/routes/router.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-class DetailMahasiswaPage extends StatelessWidget {
+class DetailMahasiswaPage extends StatefulWidget {
   const DetailMahasiswaPage({super.key, required this.mahasiswaId});
 
   final String mahasiswaId;
+
+  @override
+  State<DetailMahasiswaPage> createState() => _DetailMahasiswaPageState();
+}
+
+class _DetailMahasiswaPageState extends State<DetailMahasiswaPage> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<MahasiswaBloc>().add(MahasiswaEventLoad(widget.mahasiswaId));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +26,7 @@ class DetailMahasiswaPage extends StatelessWidget {
     return PopScope<void>(
       onPopInvokedWithResult: (didPop, hasil) {
         if (didPop) {
-          blokMahasiswa.add(MahasiswaEventLoadList(1));
+          blokMahasiswa.add(MahasiswaEventLoadList());
         }
       },
       child: Scaffold(
@@ -25,6 +36,7 @@ class DetailMahasiswaPage extends StatelessWidget {
             if (state is MahasiswaStateDeleted) {
               ScaffoldMessenger.of(context)
                   .showSnackBar(SnackBar(content: Text(state.message)));
+              context.read<MahasiswaBloc>().add(MahasiswaEventLoadList());
               context.goNamed(Routes.mahasiswa);
             } else if (state is MahasiswaStateError) {
               ScaffoldMessenger.of(context)
@@ -45,7 +57,7 @@ class DetailMahasiswaPage extends StatelessWidget {
                     TextButton(
                       onPressed: () {
                         context.read<MahasiswaBloc>().add(
-                          MahasiswaEventLoad(mahasiswaId),
+                          MahasiswaEventLoad(widget.mahasiswaId),
                         );
                       },
                       child: const Text('Coba lagi'),
@@ -56,7 +68,7 @@ class DetailMahasiswaPage extends StatelessWidget {
             }
 
             if (state is MahasiswaStateLoaded &&
-                state.mahasiswa.id.toString() == mahasiswaId) {
+                state.mahasiswa.id.toString() == widget.mahasiswaId) {
               return ListView(
                 children: [
                   ListTile(
@@ -79,7 +91,7 @@ class DetailMahasiswaPage extends StatelessWidget {
                     onPressed: () {
                       context.pushNamed(
                         Routes.ubahMahasiswa,
-                        pathParameters: {'mahasiswaId': mahasiswaId},
+                        pathParameters: {'mahasiswaId': widget.mahasiswaId},
                         extra: state.mahasiswa,
                       );
                     },
@@ -88,7 +100,7 @@ class DetailMahasiswaPage extends StatelessWidget {
                   TextButton(
                     onPressed: () {
                       context.read<MahasiswaBloc>().add(
-                        MahasiswaEventDelete(mahasiswaId),
+                        MahasiswaEventDelete(widget.mahasiswaId),
                       );
                     },
                     child: const Text('Hapus mahasiswa'),

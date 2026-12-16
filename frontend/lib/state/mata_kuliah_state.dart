@@ -7,16 +7,8 @@ final class MataKuliahStateInitial extends MataKuliahState {}
 
 final class MataKuliahStateLoadedList extends MataKuliahState {
   final List<MataKuliah> mataKuliah;
-  final int halamanSaatIni;
-  final int jumlahHalaman;
-  final int jumlahData;
 
-  MataKuliahStateLoadedList(
-    this.mataKuliah,
-    this.halamanSaatIni,
-    this.jumlahHalaman,
-    this.jumlahData,
-  );
+  MataKuliahStateLoadedList(this.mataKuliah);
 }
 
 final class MataKuliahStateLoaded extends MataKuliahState {

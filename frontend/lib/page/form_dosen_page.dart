@@ -26,10 +26,14 @@ class FormDosenPage extends StatelessWidget {
           if (state is DosenStateSaved) {
             ScaffoldMessenger.of(context)
                 .showSnackBar(SnackBar(content: Text(state.message)));
+            context.read<DosenBloc>().add(DosenEventLoadList());
             context.goNamed(Routes.dosen);
           } else if (state is DosenStateUpdated) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('Data dosen berhasil diubah.')),
+            );
+            context.read<DosenBloc>().add(
+              DosenEventLoad(state.dosen.id.toString()),
             );
             context.goNamed(
               Routes.detailDosen,

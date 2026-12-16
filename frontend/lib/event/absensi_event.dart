@@ -6,9 +6,7 @@ sealed class AbsensiEvent {}
 class AbsensiEventLoadOptions extends AbsensiEvent {}
 
 class AbsensiEventLoadList extends AbsensiEvent {
-  final int halaman;
-
-  AbsensiEventLoadList(this.halaman);
+  AbsensiEventLoadList();
 }
 
 class AbsensiEventLoad extends AbsensiEvent {

@@ -23,72 +23,20 @@ class AbsensiBloc extends Bloc<AbsensiEvent, AbsensiState> {
       try {
         emit(AbsensiStateOptionsLoading());
 
-        final mahasiswa = <Mahasiswa>[];
-        var halamanMahasiswa = 1;
-        var jumlahHalamanMahasiswa = 1;
-        while (halamanMahasiswa <= jumlahHalamanMahasiswa) {
-          final response = await dio.get(
-            '/mahasiswa',
-            queryParameters: {
-              'urutkan': 'nama',
-              'arah': 'asc',
-              'per_halaman': 100,
-              'halaman': halamanMahasiswa,
-            },
-          );
-          mahasiswa.addAll(
-            (response.data['data'] as List).map(
-              (data) => Mahasiswa.fromJson(data),
-            ),
-          );
-          jumlahHalamanMahasiswa =
-              response.data['halaman']['jumlah_halaman'] as int;
-          halamanMahasiswa++;
-        }
+        final responseMahasiswa = await dio.get('/mahasiswa');
+        final mahasiswa = (responseMahasiswa.data['data'] as List)
+            .map((data) => Mahasiswa.fromJson(data))
+            .toList();
 
-        final dosen = <Dosen>[];
-        var halamanDosen = 1;
-        var jumlahHalamanDosen = 1;
-        while (halamanDosen <= jumlahHalamanDosen) {
-          final response = await dio.get(
-            '/dosen',
-            queryParameters: {
-              'urutkan': 'nama',
-              'arah': 'asc',
-              'per_halaman': 100,
-              'halaman': halamanDosen,
-            },
-          );
-          dosen.addAll(
-            (response.data['data'] as List).map((data) => Dosen.fromJson(data)),
-          );
-          jumlahHalamanDosen =
-              response.data['halaman']['jumlah_halaman'] as int;
-          halamanDosen++;
-        }
+        final responseDosen = await dio.get('/dosen');
+        final dosen = (responseDosen.data['data'] as List)
+            .map((data) => Dosen.fromJson(data))
+            .toList();
 
-        final mataKuliah = <MataKuliah>[];
-        var halamanMataKuliah = 1;
-        var jumlahHalamanMataKuliah = 1;
-        while (halamanMataKuliah <= jumlahHalamanMataKuliah) {
-          final response = await dio.get(
-            '/mata-kuliah',
-            queryParameters: {
-              'urutkan': 'nama_mata_kuliah',
-              'arah': 'asc',
-              'per_halaman': 100,
-              'halaman': halamanMataKuliah,
-            },
-          );
-          mataKuliah.addAll(
-            (response.data['data'] as List).map(
-              (data) => MataKuliah.fromJson(data),
-            ),
-          );
-          jumlahHalamanMataKuliah =
-              response.data['halaman']['jumlah_halaman'] as int;
-          halamanMataKuliah++;
-        }
+        final responseMataKuliah = await dio.get('/mata-kuliah');
+        final mataKuliah = (responseMataKuliah.data['data'] as List)
+            .map((data) => MataKuliah.fromJson(data))
+            .toList();
 
         daftarMahasiswa
           ..clear()
@@ -123,21 +71,12 @@ class AbsensiBloc extends Bloc<AbsensiEvent, AbsensiState> {
     on<AbsensiEventLoadList>((event, emit) async {
       try {
         emit(AbsensiStateLoading());
-        final parameter = <String, dynamic>{
-          'urutkan': 'tanggal',
-          'arah': 'desc',
-          'per_halaman': 10,
-          'halaman': event.halaman,
-        };
-        final response = await dio.get('/absensi', queryParameters: parameter);
+        final response = await dio.get('/absensi');
         emit(
           AbsensiStateLoadedList(
             (response.data['data'] as List)
                 .map((data) => Absensi.fromJson(data))
                 .toList(),
-            response.data['halaman']['halaman_saat_ini'],
-            response.data['halaman']['jumlah_halaman'],
-            response.data['halaman']['jumlah_data'],
           ),
         );
       } on DioException catch (e) {

@@ -4,8 +4,24 @@ import 'package:frontend/routes/router.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-class AbsensiPage extends StatelessWidget {
+class AbsensiPage extends StatefulWidget {
   const AbsensiPage({super.key});
+
+  @override
+  State<AbsensiPage> createState() => _AbsensiPageState();
+}
+
+class _AbsensiPageState extends State<AbsensiPage> {
+  @override
+  void initState() {
+    super.initState();
+    final blokAbsensi = context.read<AbsensiBloc>();
+    if (blokAbsensi.dataRelasiDimuat) {
+      blokAbsensi.add(AbsensiEventLoadList());
+    } else if (blokAbsensi.state is! AbsensiStateOptionsLoading) {
+      blokAbsensi.add(AbsensiEventLoadOptions());
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -14,21 +30,14 @@ class AbsensiPage extends StatelessWidget {
       body: Column(
         children: [
           TextButton(
-            onPressed: () {
-              final blokAbsensi = context.read<AbsensiBloc>();
-              if (!blokAbsensi.dataRelasiDimuat &&
-                  blokAbsensi.state is! AbsensiStateOptionsLoading) {
-                blokAbsensi.add(AbsensiEventLoadOptions());
-              }
-              context.pushNamed(Routes.tambahAbsensi);
-            },
+            onPressed: () => context.pushNamed(Routes.tambahAbsensi),
             child: const Text('Tambah absensi'),
           ),
           Expanded(
             child: BlocConsumer<AbsensiBloc, AbsensiState>(
               listener: (context, state) {
                 if (state is AbsensiStateOptionsLoaded) {
-                  context.read<AbsensiBloc>().add(AbsensiEventLoadList(1));
+                  context.read<AbsensiBloc>().add(AbsensiEventLoadList());
                 } else if (state is AbsensiStateError) {
                   ScaffoldMessenger.of(context)
                       .showSnackBar(SnackBar(content: Text(state.message)));
@@ -58,7 +67,7 @@ class AbsensiPage extends StatelessWidget {
                           onPressed: () {
                             if (context.read<AbsensiBloc>().dataRelasiDimuat) {
                               context.read<AbsensiBloc>().add(
-                                AbsensiEventLoadList(1),
+                                AbsensiEventLoadList(),
                               );
                             } else {
                               context.read<AbsensiBloc>().add(
@@ -105,43 +114,6 @@ class AbsensiPage extends StatelessWidget {
                             );
                           },
                         ),
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            '${state.halamanSaatIni}/${state.jumlahHalaman} · ${state.jumlahData} absensi',
-                          ),
-                          Row(
-                            children: [
-                              IconButton(
-                                onPressed: state.halamanSaatIni > 1
-                                    ? () {
-                                        context.read<AbsensiBloc>().add(
-                                          AbsensiEventLoadList(
-                                            state.halamanSaatIni - 1,
-                                          ),
-                                        );
-                                      }
-                                    : null,
-                                icon: const Icon(Icons.chevron_left),
-                              ),
-                              IconButton(
-                                onPressed:
-                                    state.halamanSaatIni < state.jumlahHalaman
-                                    ? () {
-                                        context.read<AbsensiBloc>().add(
-                                          AbsensiEventLoadList(
-                                            state.halamanSaatIni + 1,
-                                          ),
-                                        );
-                                      }
-                                    : null,
-                                icon: const Icon(Icons.chevron_right),
-                              ),
-                            ],
-                          ),
-                        ],
                       ),
                     ],
                   );

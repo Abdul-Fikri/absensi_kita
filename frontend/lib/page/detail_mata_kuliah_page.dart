@@ -4,10 +4,23 @@ import 'package:frontend/routes/router.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-class DetailMataKuliahPage extends StatelessWidget {
+class DetailMataKuliahPage extends StatefulWidget {
   const DetailMataKuliahPage({super.key, required this.mataKuliahId});
 
   final String mataKuliahId;
+
+  @override
+  State<DetailMataKuliahPage> createState() => _DetailMataKuliahPageState();
+}
+
+class _DetailMataKuliahPageState extends State<DetailMataKuliahPage> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<MataKuliahBloc>().add(
+      MataKuliahEventLoad(widget.mataKuliahId),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +28,7 @@ class DetailMataKuliahPage extends StatelessWidget {
     return PopScope<void>(
       onPopInvokedWithResult: (didPop, hasil) {
         if (didPop) {
-          blokMataKuliah.add(MataKuliahEventLoadList(1));
+          blokMataKuliah.add(MataKuliahEventLoadList());
         }
       },
       child: Scaffold(
@@ -25,6 +38,7 @@ class DetailMataKuliahPage extends StatelessWidget {
             if (state is MataKuliahStateDeleted) {
               ScaffoldMessenger.of(context)
                   .showSnackBar(SnackBar(content: Text(state.message)));
+              context.read<MataKuliahBloc>().add(MataKuliahEventLoadList());
               context.goNamed(Routes.mataKuliah);
             } else if (state is MataKuliahStateError) {
               ScaffoldMessenger.of(context)
@@ -45,7 +59,7 @@ class DetailMataKuliahPage extends StatelessWidget {
                     TextButton(
                       onPressed: () {
                         context.read<MataKuliahBloc>().add(
-                          MataKuliahEventLoad(mataKuliahId),
+                          MataKuliahEventLoad(widget.mataKuliahId),
                         );
                       },
                       child: const Text('Coba lagi'),
@@ -56,7 +70,7 @@ class DetailMataKuliahPage extends StatelessWidget {
             }
 
             if (state is MataKuliahStateLoaded &&
-                state.mataKuliah.id.toString() == mataKuliahId) {
+                state.mataKuliah.id.toString() == widget.mataKuliahId) {
               return ListView(
                 children: [
                   ListTile(
@@ -75,7 +89,7 @@ class DetailMataKuliahPage extends StatelessWidget {
                     onPressed: () {
                       context.pushNamed(
                         Routes.ubahMataKuliah,
-                        pathParameters: {'mataKuliahId': mataKuliahId},
+                        pathParameters: {'mataKuliahId': widget.mataKuliahId},
                         extra: state.mataKuliah,
                       );
                     },
@@ -84,7 +98,7 @@ class DetailMataKuliahPage extends StatelessWidget {
                   TextButton(
                     onPressed: () {
                       context.read<MataKuliahBloc>().add(
-                        MataKuliahEventDelete(mataKuliahId),
+                        MataKuliahEventDelete(widget.mataKuliahId),
                       );
                     },
                     child: const Text('Hapus mata kuliah'),

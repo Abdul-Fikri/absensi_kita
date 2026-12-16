@@ -4,8 +4,19 @@ import 'package:frontend/routes/router.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-class MahasiswaPage extends StatelessWidget {
+class MahasiswaPage extends StatefulWidget {
   const MahasiswaPage({super.key});
+
+  @override
+  State<MahasiswaPage> createState() => _MahasiswaPageState();
+}
+
+class _MahasiswaPageState extends State<MahasiswaPage> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<MahasiswaBloc>().add(MahasiswaEventLoadList());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +50,7 @@ class MahasiswaPage extends StatelessWidget {
                         TextButton(
                           onPressed: () {
                             context.read<MahasiswaBloc>().add(
-                              MahasiswaEventLoadList(1),
+                              MahasiswaEventLoadList(),
                             );
                           },
                           child: const Text('Coba lagi'),
@@ -79,12 +90,6 @@ class MahasiswaPage extends StatelessWidget {
                             );
                           },
                         ),
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          
-                        ],
                       ),
                     ],
                   );

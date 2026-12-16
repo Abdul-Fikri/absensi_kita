@@ -14,14 +14,7 @@ class MahasiswaBloc extends Bloc<MahasiswaEvent, MahasiswaState> {
     on<MahasiswaEventLoadList>((event, emit) async {
       try {
         emit(MahasiswaStateLoading());
-        final parameter = <String, Object>{
-          'halaman': event.halaman,
-          'per_halaman': 10,
-        };
-        final response = await dio.get(
-          '/mahasiswa',
-          queryParameters: parameter,
-        );
+        final response = await dio.get('/mahasiswa');
         emit(
           MahasiswaStateLoadedList(
             (response.data['data'] as List)

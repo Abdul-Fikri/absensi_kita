@@ -4,9 +4,7 @@ part of '../bloc/dosen_bloc.dart';
 sealed class DosenEvent {}
 
 class DosenEventLoadList extends DosenEvent {
-  final int halaman;
-
-  DosenEventLoadList(this.halaman);
+  DosenEventLoadList();
 }
 
 class DosenEventLoad extends DosenEvent {

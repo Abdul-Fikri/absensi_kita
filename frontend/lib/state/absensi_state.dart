@@ -19,16 +19,8 @@ final class AbsensiStateLoading extends AbsensiState {}
 
 final class AbsensiStateLoadedList extends AbsensiState {
   final List<Absensi> absensi;
-  final int halamanSaatIni;
-  final int jumlahHalaman;
-  final int jumlahData;
 
-  AbsensiStateLoadedList(
-    this.absensi,
-    this.halamanSaatIni,
-    this.jumlahHalaman,
-    this.jumlahData,
-  );
+  AbsensiStateLoadedList(this.absensi);
 }
 
 final class AbsensiStateLoaded extends AbsensiState {

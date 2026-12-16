@@ -4,9 +4,7 @@ part of '../bloc/mahasiswa_bloc.dart';
 sealed class MahasiswaEvent {}
 
 class MahasiswaEventLoadList extends MahasiswaEvent {
-  final int halaman;
-
-  MahasiswaEventLoadList(this.halaman);
+  MahasiswaEventLoadList();
 }
 
 class MahasiswaEventLoad extends MahasiswaEvent {

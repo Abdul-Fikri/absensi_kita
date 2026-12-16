@@ -36,12 +36,16 @@ class FormMataKuliahPage extends StatelessWidget {
           if (state is MataKuliahStateSaved) {
             ScaffoldMessenger.of(context)
                 .showSnackBar(SnackBar(content: Text(state.message)));
+            context.read<MataKuliahBloc>().add(MataKuliahEventLoadList());
             context.goNamed(Routes.mataKuliah);
           } else if (state is MataKuliahStateUpdated) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: Text('Data mata kuliah berhasil diubah.'),
               ),
+            );
+            context.read<MataKuliahBloc>().add(
+              MataKuliahEventLoad(state.mataKuliah.id.toString()),
             );
             context.goNamed(
               Routes.detailMataKuliah,

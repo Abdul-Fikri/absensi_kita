@@ -7,16 +7,8 @@ final class DosenStateInitial extends DosenState {}
 
 final class DosenStateLoadedList extends DosenState {
   final List<Dosen> dosen;
-  final int halamanSaatIni;
-  final int jumlahHalaman;
-  final int jumlahData;
 
-  DosenStateLoadedList(
-    this.dosen,
-    this.halamanSaatIni,
-    this.jumlahHalaman,
-    this.jumlahData,
-  );
+  DosenStateLoadedList(this.dosen);
 }
 
 final class DosenStateLoaded extends DosenState {

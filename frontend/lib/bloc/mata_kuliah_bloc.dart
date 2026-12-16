@@ -14,24 +14,12 @@ class MataKuliahBloc extends Bloc<MataKuliahEvent, MataKuliahState> {
     on<MataKuliahEventLoadList>((event, emit) async {
       try {
         emit(MataKuliahStateLoading());
-        final parameter = <String, Object>{
-          'urutkan': 'id',
-          'arah': 'asc',
-          'per_halaman': 10,
-          'halaman': event.halaman,
-        };
-        final response = await dio.get(
-          '/mata-kuliah',
-          queryParameters: parameter,
-        );
+        final response = await dio.get('/mata-kuliah');
         emit(
           MataKuliahStateLoadedList(
             (response.data['data'] as List)
                 .map((data) => MataKuliah.fromJson(data))
                 .toList(),
-            response.data['halaman']['halaman_saat_ini'],
-            response.data['halaman']['jumlah_halaman'],
-            response.data['halaman']['jumlah_data'],
           ),
         );
       } on DioException catch (e) {

@@ -4,10 +4,21 @@ import 'package:frontend/routes/router.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-class DetailAbsensiPage extends StatelessWidget {
+class DetailAbsensiPage extends StatefulWidget {
   const DetailAbsensiPage({super.key, required this.absensiId});
 
   final String absensiId;
+
+  @override
+  State<DetailAbsensiPage> createState() => _DetailAbsensiPageState();
+}
+
+class _DetailAbsensiPageState extends State<DetailAbsensiPage> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<AbsensiBloc>().add(AbsensiEventLoad(widget.absensiId));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +26,7 @@ class DetailAbsensiPage extends StatelessWidget {
     return PopScope<void>(
       onPopInvokedWithResult: (didPop, hasil) {
         if (didPop) {
-          blokAbsensi.add(AbsensiEventLoadList(1));
+          blokAbsensi.add(AbsensiEventLoadList());
         }
       },
       child: Scaffold(
@@ -25,6 +36,7 @@ class DetailAbsensiPage extends StatelessWidget {
             if (state is AbsensiStateDeleted) {
               ScaffoldMessenger.of(context)
                   .showSnackBar(SnackBar(content: Text(state.message)));
+              context.read<AbsensiBloc>().add(AbsensiEventLoadList());
               context.goNamed(Routes.absensi);
             } else if (state is AbsensiStateError) {
               ScaffoldMessenger.of(context)
@@ -45,7 +57,7 @@ class DetailAbsensiPage extends StatelessWidget {
                     TextButton(
                       onPressed: () {
                         context.read<AbsensiBloc>().add(
-                          AbsensiEventLoad(absensiId),
+                          AbsensiEventLoad(widget.absensiId),
                         );
                       },
                       child: const Text('Coba lagi'),
@@ -56,7 +68,7 @@ class DetailAbsensiPage extends StatelessWidget {
             }
 
             if (state is AbsensiStateLoaded &&
-                state.absensi.id.toString() == absensiId) {
+                state.absensi.id.toString() == widget.absensiId) {
               return ListView(
                 children: [
                   ListTile(
@@ -99,7 +111,7 @@ class DetailAbsensiPage extends StatelessWidget {
                     onPressed: () {
                       context.pushNamed(
                         Routes.ubahAbsensi,
-                        pathParameters: {'absensiId': absensiId},
+                        pathParameters: {'absensiId': widget.absensiId},
                         extra: state.absensi,
                       );
                     },
@@ -108,7 +120,7 @@ class DetailAbsensiPage extends StatelessWidget {
                   TextButton(
                     onPressed: () {
                       context.read<AbsensiBloc>().add(
-                        AbsensiEventDelete(absensiId),
+                        AbsensiEventDelete(widget.absensiId),
                       );
                     },
                     child: const Text('Hapus absensi'),
