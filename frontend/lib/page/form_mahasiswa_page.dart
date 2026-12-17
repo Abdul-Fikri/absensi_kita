@@ -32,7 +32,7 @@ class _FormMahasiswaPageState extends State<FormMahasiswaPage> {
     angkatanController = TextEditingController(
       text: widget.mahasiswa?.angkatan.toString() ?? '',
     );
-    selectedProdiId = widget.mahasiswa?.prodi.id;
+    selectedProdiId = widget.mahasiswa?.prodi?.id ?? widget.mahasiswa?.prodiId;
     context.read<ProdiBloc>().add(ProdiEventLoadList());
   }
 

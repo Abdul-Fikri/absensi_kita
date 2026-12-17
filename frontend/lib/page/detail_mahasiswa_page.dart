@@ -87,7 +87,7 @@ class _DetailMahasiswaPageState extends State<DetailMahasiswaPage> {
                         ),
                         ListTile(
                           title: const Text('Program studi'),
-                          subtitle: Text(state.mahasiswa.prodi.prodi),
+                          subtitle: Text(state.mahasiswa.prodi?.prodi ?? '-'),
                         ),
                         ListTile(
                           title: const Text('Angkatan'),

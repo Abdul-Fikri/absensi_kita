@@ -86,7 +86,7 @@ class _MahasiswaPageState extends State<MahasiswaPage> {
                                   return ListTile(
                                     title: Text(mahasiswa.nama),
                                     subtitle: Text(
-                                      '${mahasiswa.nim} - ${mahasiswa.prodi.prodi} - ${mahasiswa.angkatan}',
+                                      '${mahasiswa.nim} - ${mahasiswa.prodi?.prodi ?? '-'} - ${mahasiswa.angkatan}',
                                     ),
                                     onTap: () => context.pushNamed(
                                       Routes.detailMahasiswa,

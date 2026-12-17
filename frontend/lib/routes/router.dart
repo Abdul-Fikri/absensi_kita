@@ -138,8 +138,18 @@ final router = GoRouter(
                 GoRoute(
                   path: 'ubah',
                   name: Routes.ubahAbsensi,
-                  builder: (context, state) =>
-                      FormAbsensiPage(absensi: state.extra as Absensi?),
+                  builder: (context, state) {
+                    final extra = state.extra;
+                    Absensi? absensi;
+
+                    if (extra is Absensi) {
+                      absensi = extra;
+                    } else if (extra is Map<String, dynamic>) {
+                      absensi = Absensi.fromJson(extra);
+                    }
+
+                    return FormAbsensiPage(absensi: absensi);
+                  },
                 ),
               ],
             ),
@@ -158,16 +168,14 @@ final router = GoRouter(
             GoRoute(
               path: ':prodiId',
               name: Routes.detailProdi,
-              builder: (context, state) => DetailProdiPage(
-                prodiId: state.pathParameters['prodiId']!,
-              ),
+              builder: (context, state) =>
+                  DetailProdiPage(prodiId: state.pathParameters['prodiId']!),
               routes: [
                 GoRoute(
                   path: 'ubah',
                   name: Routes.ubahProdi,
-                  builder: (context, state) => FormProdiPage(
-                    prodi: state.extra as Prodi?,
-                  ),
+                  builder: (context, state) =>
+                      FormProdiPage(prodi: state.extra as Prodi?),
                 ),
               ],
             ),

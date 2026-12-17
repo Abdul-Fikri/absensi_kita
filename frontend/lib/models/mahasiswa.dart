@@ -4,14 +4,16 @@ class Mahasiswa {
   int? id;
   String nim;
   String nama;
-  Prodi prodi;
+  int? prodiId;
+  Prodi? prodi;
   int angkatan;
 
   Mahasiswa({
     this.id,
     required this.nim,
     required this.nama,
-    required this.prodi,
+    this.prodiId,
+    this.prodi,
     required this.angkatan,
   });
 
@@ -19,14 +21,18 @@ class Mahasiswa {
     id: json['id'],
     nim: json['nim'],
     nama: json['nama'],
-    prodi: Prodi.fromJson(json['prodi']),
+    prodiId: json['prodi_id'] != null ? int.tryParse(json['prodi_id'].toString())
+        : null ,
+    prodi: json['prodi'] != null
+        ? Prodi.fromJson(json['prodi'] as Map<String, dynamic>)
+        : null,
     angkatan: int.parse(json['angkatan'].toString()),
   );
 
   Map<String, dynamic> toJson() => {
     'nim': nim,
     'nama': nama,
-    'prodi_id': prodi.id,
+    'prodi_id': prodi?.id ?? prodiId,
     'angkatan': angkatan,
   };
 }
